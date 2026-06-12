@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Coders War — Amaliyot · Kod Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nagoshiashumari/Rpg-Awesome/css/rpg-awesome.min.css">
+  <style>
+    :root{--bg:#0a0e1a;--bg2:#0f1628;--bg3:#141c35;--accent:#2563eb;--accent2:#2dd4bf;--accent3:#43e97b;--text:#e8eaf6;--muted:#8892b0;--card:rgba(255,255,255,0.04);--border:rgba(37,99,235,0.2);--sidebar:220px;--task-panel:240px;--editor-bg:#0d1117}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    h1,h2,h3,h4,h5,h6,.sb-logo a,.nav-section,.card-title{font-family:'MedievalSharp','Segoe UI',system-ui,sans-serif}
+    body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow:hidden}
+    /* sidebar */
+    .sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;overflow-y:auto}
+    .sb-logo{padding:1.5rem 1.2rem 1rem;border-bottom:1px solid var(--border)}
+    .sb-logo a{font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#2563eb,#2dd4bf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
+    .sb-logo .sub{font-size:.62rem;color:var(--muted);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-radius:12px;cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:500;transition:all .2s;text-decoration:none;margin-bottom:.15rem}
+    .nav-item:hover{background:rgba(37,99,235,0.1);color:var(--text)}
+    .nav-item.active{background:rgba(37,99,235,0.18);color:#60a5fa;font-weight:600}
+    .nav-section{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;padding:.6rem .5rem .3rem;margin-top:.5rem}
+    .nav-item .icon{font-size:1rem;width:20px;text-align:center}
+    .nav-item .badge{margin-left:auto;background:var(--accent2);color:#fff;font-size:.65rem;font-weight:700;padding:.1rem .45rem;border-radius:10px}
+    .sb-bottom{padding:1rem .8rem;border-top:1px solid var(--border);margin-top:auto}
+    .sb-user{display:flex;align-items:center;gap:.75rem}
+    .avatar-sm{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#2dd4bf);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;flex-shrink:0}
+    .info .name{font-size:.88rem;font-weight:600}
+    .info .role{font-size:.72rem;color:var(--muted)}
+    /* task list panel */
+    .task-panel{width:var(--task-panel);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:fixed;left:var(--sidebar);top:0;overflow-y:auto;z-index:40}
+    .tp-header{padding:1rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:5}
+    .tp-header h3{font-size:.95rem;font-weight:700;margin-bottom:.3rem}
+    .tp-header .tp-meta{font-size:.75rem;color:var(--muted)}
+    .tp-progress{margin-top:.6rem}
+    .tp-prog-info{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.3rem}
+    .tp-bar{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+    .tp-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .5s}
+    .task-list-inner{padding:.6rem}
+    .task-item{padding:.75rem .8rem;border-radius:12px;cursor:pointer;margin-bottom:.3rem;border:1px solid transparent;transition:all .2s;position:relative}
+    .task-item:hover{background:rgba(37,99,235,0.08);border-color:rgba(37,99,235,0.2)}
+    .task-item.active{background:rgba(37,99,235,0.15);border-color:var(--accent)}
+    .task-item.done{opacity:.7}
+    .ti-row{display:flex;align-items:center;gap:.6rem}
+    .ti-num{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0}
+    .tn-done{background:rgba(67,233,123,0.2);color:#43e97b}
+    .tn-active{background:rgba(37,99,235,0.25);color:#60a5fa}
+    .tn-todo{background:rgba(255,255,255,0.07);color:var(--muted)}
+    .ti-name{font-size:.83rem;font-weight:500;line-height:1.3;flex:1}
+    .ti-score{font-size:.72rem;font-weight:700;flex-shrink:0}
+    .ti-diff{font-size:.65rem;padding:.1rem .45rem;border-radius:6px;margin-top:.3rem;display:inline-block}
+    .d-easy{background:rgba(67,233,123,0.12);color:#43e97b}
+    .d-med{background:rgba(255,165,0,0.12);color:#ffa500}
+    .d-hard{background:rgba(45,212,191,0.12);color:#2dd4bf}
+    .sep-line{height:1px;background:var(--border);margin:.5rem .6rem}
+    /* level selector tabs */
+    .level-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.6rem 0 .2rem}
+    .lv-tab{flex:1;padding:.42rem .3rem;text-align:center;font-size:.72rem;font-weight:700;cursor:pointer;color:var(--muted);background:none;border:none;transition:all .2s}
+    .lv-tab.lb{}.lv-tab.lo{}.lv-tab.ly{}
+    .lv-tab.active-lb{background:rgba(67,233,123,0.15);color:#43e97b}
+    .lv-tab.active-lo{background:rgba(255,152,0,0.15);color:#ff9800}
+    .lv-tab.active-ly{background:rgba(45,212,191,0.15);color:#2dd4bf}
+    .lv-tab.locked-lv{opacity:.35;cursor:not-allowed}
+    /* project item */
+    .mini-proj{background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(45,212,191,0.05));border:1px solid rgba(37,99,235,0.2);border-radius:12px;padding:.75rem .8rem;margin:.3rem 0;cursor:pointer;transition:border-color .2s}
+    .mini-proj:hover{border-color:var(--accent)}
+    .mini-proj.done{border-color:rgba(67,233,123,0.4);background:rgba(67,233,123,0.04)}
+    .mini-proj.locked-project{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}
+    .mini-proj.locked-project:hover{border-color:rgba(255,255,255,0.08)}
+    .mp-label{font-size:.65rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:.2rem}
+    .mp-name{font-size:.83rem;font-weight:600}
+    /* level badge on header */
+    .lv-badge{font-size:.68rem;font-weight:700;padding:.15rem .55rem;border-radius:8px}
+    .lv-badge.b{background:rgba(67,233,123,0.15);color:#43e97b}
+    .lv-badge.o{background:rgba(255,152,0,0.15);color:#ff9800}
+    .lv-badge.y{background:rgba(45,212,191,0.15);color:#2dd4bf}
+    /* editor area */
+    .editor-area{margin-left:calc(var(--sidebar) + var(--task-panel));flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0}
+    .editor-topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.7rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;flex-shrink:0}
+    .task-title-bar{flex:1;min-width:0}
+    .task-title-bar .ttb-topic{font-size:.72rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+    .task-title-bar h3{font-size:.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .topbar-actions{display:flex;gap:.6rem;flex-shrink:0}
+    .tb-btn{padding:.45rem .9rem;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.8rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.4rem;transition:all .2s;white-space:nowrap}
+    .tb-btn:hover{border-color:var(--accent)}
+    .tb-btn.run{background:linear-gradient(135deg,#43e97b,#38f9d7);border-color:transparent;color:#000}
+    .tb-btn.submit{background:linear-gradient(135deg,#2563eb,#60a5fa);border-color:transparent;color:#fff}
+    .tb-btn.run:hover,.tb-btn.submit:hover{transform:translateY(-1px)}
+    /* editor + output split */
+    .editor-split{flex:1;display:flex;overflow:hidden}
+    .left-pane{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden}
+    .right-pane{width:340px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+    @media(max-width:1100px){.right-pane{width:280px}}
+    @media(max-width:768px){.topic-select-screen{margin-left:0;width:100vw;padding:1rem}.topic-grid{grid-template-columns:1fr}}
+    /* tabs */
+    .pane-tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+    .pane-tab{padding:.55rem 1rem;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+    .pane-tab.active{color:#60a5fa;border-bottom-color:var(--accent)}
+    .pane-tab:hover{color:var(--text)}
+    /* code editor simulation */
+    .code-editor{flex:1;background:var(--editor-bg);overflow:auto;position:relative;display:flex}
+    .line-nums{width:44px;background:#0a0f1a;border-right:1px solid rgba(255,255,255,0.06);padding:.8rem 0;display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;user-select:none}
+    .ln{height:22px;line-height:22px;padding-right:.6rem;font-size:.8rem;font-family:'Consolas',monospace;color:rgba(136,146,176,0.4)}
+    .ln.active-ln{color:var(--muted)}
+    .code-area{flex:1;outline:none;background:transparent;border:none;resize:none;color:#e8eaf6;font-family:'Consolas','Courier New',monospace;font-size:.88rem;line-height:22px;padding:.8rem .6rem;caret-color:#60a5fa;tab-size:4;white-space:pre;overflow:auto}
+    .code-area:focus{outline:none}
+    /* task editor pane (always visible) */
+    .task-editor-pane{flex:1;display:flex;overflow:hidden}
+    /* task description — right panel top */
+    .desc-right{flex-shrink:0;max-height:188px;overflow-y:auto;border-bottom:1px solid var(--border);background:rgba(0,0,0,.22);transition:max-height .25s ease}
+    .desc-right.expanded{max-height:380px}
+    .desc-right-head{display:flex;align-items:center;justify-content:space-between;padding:.45rem .9rem .25rem;position:sticky;top:0;background:rgba(10,14,26,.95);z-index:1}
+    .desc-right-body{padding:.1rem .9rem .6rem}
+    .td-section{margin-bottom:1.2rem}
+    .td-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:.5rem}
+    .td-text{font-size:.87rem;color:var(--muted);line-height:1.7}
+    .td-code{background:rgba(0,0,0,0.4);border:1px solid rgba(37,99,235,0.15);border-radius:10px;padding:.9rem 1rem;font-family:'Consolas',monospace;font-size:.83rem;color:#60a5fa;line-height:1.7;white-space:pre;overflow-x:auto;margin:.5rem 0}
+    .td-example{background:rgba(67,233,123,0.05);border:1px solid rgba(67,233,123,0.2);border-radius:10px;padding:.8rem 1rem;font-size:.83rem;margin:.3rem 0}
+    .td-example .ex-label{font-size:.68rem;font-weight:700;color:#43e97b;margin-bottom:.3rem}
+    .td-example .ex-io{font-family:'Consolas',monospace;font-size:.82rem;color:var(--text)}
+    /* output panel */
+    .output-panel{flex:1;overflow:hidden;display:flex;flex-direction:column}
+    .output-content{flex:1;overflow-y:auto;padding:1rem;font-family:'Consolas','Courier New',monospace;font-size:.83rem;line-height:1.6}
+    .out-line{padding:.15rem 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .out-success{color:#43e97b}
+    .out-error{color:#5eead4}
+    .out-info{color:#63b3ed}
+    .out-warn{color:#ffa500}
+    .out-normal{color:var(--text)}
+    .test-results{padding:0}
+    .tc-row{display:flex;align-items:center;gap:.7rem;padding:.55rem .5rem;border-radius:8px;margin-bottom:.3rem;font-size:.8rem;border:1px solid transparent}
+    .tc-pass{background:rgba(67,233,123,0.06);border-color:rgba(67,233,123,0.2)}
+    .tc-fail{background:rgba(45,212,191,0.06);border-color:rgba(45,212,191,0.2)}
+    .tc-pending{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06)}
+    .tc-icon{font-size:.9rem;flex-shrink:0}
+    .tc-info{flex:1}
+    .tc-label{font-weight:600;margin-bottom:.1rem}
+    .tc-pass .tc-label{color:#43e97b}
+    .tc-fail .tc-label{color:#5eead4}
+    .tc-pending .tc-label{color:var(--muted)}
+    .tc-detail{font-size:.72rem;color:var(--muted)}
+    .tc-time{font-size:.7rem;color:var(--muted);flex-shrink:0}
+    /* ai feedback */
+    .ai-feedback{padding:1rem;display:none;overflow-y:auto;flex:1}
+    .ai-feedback.show{display:block}
+    .ai-bubble{background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.18);border-radius:14px;padding:1rem;margin-bottom:.8rem}
+    .ai-bubble .ai-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;font-size:.78rem;font-weight:700;color:#60a5fa}
+    .ai-bubble p{font-size:.83rem;color:var(--muted);line-height:1.7}
+    .ai-bubble code{background:rgba(0,0,0,0.3);border-radius:4px;padding:.1rem .4rem;font-family:'Consolas',monospace;font-size:.8rem;color:#60a5fa}
+    /* status bar */
+    .status-bar{background:#060a14;border-top:1px solid var(--border);padding:.3rem 1rem;display:flex;align-items:center;gap:1.5rem;font-size:.72rem;color:var(--muted);flex-shrink:0}
+    .sb-item{display:flex;align-items:center;gap:.3rem}
+    .sb-dot{width:8px;height:8px;border-radius:50%}
+    .sb-ready{background:#43e97b}
+    .sb-run{background:#ffa500;animation:blink 1s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    /* result banner */
+    .result-banner{padding:.6rem 1.2rem;display:none;align-items:center;gap:.8rem;font-size:.85rem;font-weight:600;border-bottom:1px solid;flex-shrink:0;flex-wrap:wrap}
+    .result-banner.success{background:rgba(67,233,123,0.1);border-color:rgba(67,233,123,0.3);color:#43e97b;display:flex}
+    .result-banner.error{background:rgba(45,212,191,0.08);border-color:rgba(45,212,191,0.25);color:#5eead4;display:flex}
+    .rb-score{margin-left:auto;background:rgba(67,233,123,0.15);border-radius:8px;padding:.15rem .6rem;font-size:.8rem}
+    .rb-chip{font-size:.75rem;padding:.1rem .55rem;border-radius:8px;font-weight:600;opacity:.85}
+    .rb-attempts{background:rgba(37,99,235,0.15);color:#60a5fa}
+    .rb-tests{background:rgba(255,255,255,0.07);color:var(--muted)}
+    /* task list info block */
+    .ti-info{flex:1;min-width:0}
+    /* task attempt badge */
+    .ti-attempts{font-size:.65rem;color:var(--muted);margin-top:0;display:inline-block}
+    /* locked level info */
+    .lock-info-bar{background:rgba(45,212,191,0.07);border:1px solid rgba(45,212,191,0.2);border-radius:10px;padding:.55rem .8rem;font-size:.78rem;color:#5eead4;margin:.3rem .6rem;display:none;align-items:center;gap:.5rem}
+    .lock-info-bar.show{display:flex}
+    /* topic selection */
+    .topic-select-screen{margin-left:var(--sidebar);min-height:100vh;width:calc(100vw - var(--sidebar));overflow-y:auto;padding:2rem;background:rgba(10,14,26,.68)}
+    .topic-select-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.3rem;flex-wrap:wrap}
+    .topic-select-title h1{font-size:1.35rem;margin-bottom:.35rem}
+    .topic-select-title p{font-size:.88rem;color:var(--muted);line-height:1.6;max-width:720px}
+    .topic-filter-tabs{display:flex;gap:.45rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:.3rem}
+    .topic-filter-tab{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:.78rem;padding:.45rem .8rem;border-radius:9px;cursor:pointer}
+    .topic-filter-tab.active{background:rgba(37,99,235,.22);color:#60a5fa}
+    .topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+    .topic-card{background:linear-gradient(180deg,rgba(20,28,53,.82),rgba(15,22,40,.92));border:1px solid rgba(37,99,235,.22);border-radius:16px;padding:1rem;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:178px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .topic-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,rgba(37,99,235,.16),transparent 36%);pointer-events:none}
+    .topic-card:hover{transform:translateY(-3px);border-color:rgba(37,99,235,.55);box-shadow:0 16px 36px rgba(0,0,0,.32)}
+    .topic-card.locked{opacity:.55;filter:grayscale(.55);cursor:not-allowed}
+    .topic-card.locked:hover{transform:none;border-color:rgba(45,212,191,.28)}
+    .topic-card-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem;position:relative;z-index:1}
+    .topic-num{width:34px;height:34px;border-radius:10px;background:rgba(37,99,235,.2);color:#60a5fa;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;flex-shrink:0}
+    .topic-title{font-size:.95rem;font-weight:900;line-height:1.35}
+    .topic-meta{font-size:.74rem;color:var(--muted);line-height:1.55;position:relative;z-index:1;margin-bottom:.8rem}
+    .topic-level-row{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:auto;position:relative;z-index:1}
+    .topic-level-pill{font-size:.67rem;font-weight:800;border-radius:999px;padding:.2rem .5rem;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+    .topic-level-pill.open{background:rgba(67,233,123,.12);border-color:rgba(67,233,123,.25);color:#43e97b}
+    .topic-level-pill.lock{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.22);color:#5eead4}
+    .topic-status{position:absolute;right:.85rem;top:.85rem;font-size:.67rem;font-weight:900;border-radius:999px;padding:.18rem .52rem;background:rgba(67,233,123,.13);color:#43e97b;z-index:2}
+    .topic-status.locked{background:rgba(45,212,191,.12);color:#5eead4}
+    .topic-empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:3rem 1rem;border:1px dashed var(--border);border-radius:16px;background:rgba(255,255,255,.03)}
+    /* score modal */
+    .score-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+    .score-modal-overlay.open{display:flex}
+    .score-modal{background:linear-gradient(145deg,#0f1628,#141c35);border:1px solid rgba(37,99,235,0.3);border-radius:24px;padding:2rem 2rem 1.5rem;max-width:440px;width:90%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(37,99,235,.1)}
+    .sm-icon{font-size:3.2rem;margin-bottom:.6rem;animation:smPop .4s cubic-bezier(.175,.885,.32,1.275)}
+    @keyframes smPop{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+    .sm-title{font-size:1.35rem;font-weight:900;margin-bottom:.3rem}
+    .sm-sub{color:var(--muted);font-size:.83rem;margin-bottom:1.2rem;line-height:1.5}
+    /* stats grid */
+    .sm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.2rem}
+    .sm-stat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:.8rem .5rem}
+    .sm-stat-val{font-size:1.5rem;font-weight:900;margin-bottom:.2rem}
+    .sm-stat-val.green{background:linear-gradient(135deg,#43e97b,#38f9d7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sm-stat-val.purple{background:linear-gradient(135deg,#2563eb,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sm-stat-val.orange{background:linear-gradient(135deg,#ffa500,#2dd4bf);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sm-stat-lbl{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+    /* error stats — passed/total ko'rsatkichi qizil bo'ladi */
+    .sm-stats.error .sm-stat-val.green{background:linear-gradient(135deg,#5eead4,#2dd4bf) !important;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    /* sm-btn-retry tugmasi */
+    .sm-btn-retry{background:linear-gradient(135deg,#2dd4bf,#5eead4);color:#fff;border:none}
+    /* equipment drop in modal */
+    .sm-equip{display:none;margin-bottom:1.2rem;border:2px solid;border-radius:16px;padding:.9rem 1rem;text-align:left;animation:smPop .5s .2s both cubic-bezier(.175,.885,.32,1.275)}
+    .sm-equip.show{display:block}
+    .sm-equip-label{font-size:.65rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.5rem}
+    .sm-equip-row{display:flex;align-items:center;gap:.8rem}
+    .sm-equip-icon{font-size:2.2rem}
+    .sm-equip-name{font-size:.95rem;font-weight:800}
+    .sm-equip-rar{font-size:.72rem;font-weight:700;margin-top:.1rem}
+    .sm-equip-bonus{font-size:.75rem;color:var(--muted);margin-top:.25rem}
+    /* error modal variant */
+    .score-modal.error-modal{border-color:rgba(45,212,191,0.3)}
+    .sm-btns{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem}
+    .sm-btn{padding:.75rem 1.4rem;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;transition:transform .2s}
+    .sm-btn-next{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;border:none;box-shadow:0 4px 18px rgba(37,99,235,0.35)}
+    .sm-btn-next:hover{transform:translateY(-2px)}
+    .sm-btn-retry{background:linear-gradient(135deg,#2dd4bf,#5eead4);color:#fff;border:none;box-shadow:0 4px 18px rgba(45,212,191,0.3)}
+    .sm-btn-retry:hover{transform:translateY(-2px)}
+    .sm-btn-out{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .sm-btn-out:hover{border-color:var(--accent)}
+  </style>
+</head>
+<body>
+<div id="page-bg" style="position:fixed;inset:0;background:url('/static/frontend/img/sidequest.png') center/cover no-repeat;opacity:.38;z-index:0;pointer-events:none;"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo"><a href="index.html"><i class="ra ra-crossed-swords" style="margin-right:.35rem"></i>Coders War</a><div class="sub">Algoritmik tillar va dasturlash</div></div>
+  <nav class="sb-nav" style="padding:.8rem .7rem">
+    <div class="nav-section">O'quv</div>
+    <a class="nav-item" href="dashboard.html"><span class="icon"><i class="ra ra-compass"></i></span> Dashboard</a>
+    <a class="nav-item" href="mainquest.html"><span class="icon"><i class="ra ra-book"></i></span> Darslar</a>
+    <a class="nav-item active" href="sidequest.html"><span class="icon"><i class="ra ra-anvil"></i></span> Amaliyot</a>
+    <a class="nav-item" href="trajectory.html"><span class="icon"><i class="ra ra-level-three-advanced"></i></span> Trayektoriya</a>
+    <a class="nav-item" href="peer-review.html"><span class="icon"><i class="ra ra-scroll-unfurled"></i></span> Peer Review</a>
+    <a class="nav-item" href="messages.html"><span class="icon"><i class="ra ra-envelope"></i></span> Xabarlar <span class="badge" id="msgBadge" style="display:none">0</span></a>
+    <div class="nav-section">Jamoa</div>
+    <a class="nav-item" href="clan.html"><span class="icon"><i class="ra ra-castle-emblem"></i></span> Mening Klanim</a>
+    <a class="nav-item" href="clan-leaderboard.html"><span class="icon"><i class="ra ra-trophy"></i></span> Klanlar Reytingi</a>
+    <a class="nav-item" href="duel.html"><span class="icon"><i class="ra ra-crossed-swords"></i></span> Duel</a>
+    <a class="nav-item" href="leaderboard.html"><span class="icon"><i class="ra ra-player"></i></span> Talabalar Reytingi</a>
+    <div class="nav-section">Shaxsiy</div>
+    <a class="nav-item" href="profile.html"><span class="icon"><i class="ra ra-knight-helmet"></i></span> Profil</a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="avatar-sm" data-user-init>?</div>
+      <div class="info"><div class="name" data-user-name>...</div><div class="role" data-user-role>Student</div></div>
+      <button onclick="Auth.logout()" title="Chiqish"><i class="ra ra-cancel" style="font-size:.85rem"></i></button>
+    </div>
+  </div>
+</aside>
+
+<!-- TASK PANEL -->
+<div class="task-panel">
+  <div class="tp-header">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem">
+      <h3 style="flex:1"><i class="ra ra-anvil"></i> Amaliyot</h3>
+      <span class="lv-badge b" id="lvBadge">Boshlang'ich</span>
+    </div>
+    <div class="tp-meta" id="tpMeta">Mavzu tanlanmagan</div>
+    <!-- Daraja tanlov tablar -->
+    <div class="level-tabs">
+      <button class="lv-tab lb active-lb" id="lvTabB" onclick="switchLevel('beginner')">🟢 Bosh.</button>
+      <button class="lv-tab lo" id="lvTabO" onclick="switchLevel('intermediate')">🟠 O'rta</button>
+      <button class="lv-tab ly" id="lvTabY" onclick="switchLevel('advanced')">🔴 Yuqori</button>
+    </div>
+    <!-- Qulflangan daraja haqida xabar -->
+    <div class="lock-info-bar" id="lockInfoBar">
+      <i class="ra ra-lock"></i>
+      <span id="lockInfoMsg">Bu darajani ochish uchun oldingi darajani tugatng.</span>
+    </div>
+    <div class="tp-progress">
+      <div class="tp-prog-info"><span id="tpProgLabel">0 / 10 topshiriq</span><span style="color:#43e97b" id="tpBall">+0 ball</span></div>
+      <div class="tp-bar"><div class="tp-bar-fill" id="taskBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="task-list-inner">
+    <div id="taskListEl"></div>
+    <div class="sep-line"></div>
+    <div class="mini-proj" id="projectItem" onclick="loadProject()">
+      <div class="mp-label"><i class="ra ra-relic-blade"></i> Loyiha</div>
+      <div class="mp-name" id="projectName">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPIC SELECTION -->
+<main class="topic-select-screen" id="topicSelectScreen" style="display:none">
+  <div class="topic-select-head">
+    <div class="topic-select-title">
+      <h1><i class="ra ra-anvil"></i> Amaliyot mavzusini tanlang</h1>
+      <p>Avval mavzuni tanlang. Ochiq mavzuga kirgandan keyin shu mavzuga mos 10 ta topshiriq bajariladi, keyin loyiha bosqichiga o'tiladi. Qulflangan mavzular oldingi mavzu yoki daraja yakunlangandan keyin ochiladi.</p>
+    </div>
+    <div class="topic-filter-tabs" id="topicFilterTabs"></div>
+  </div>
+  <div class="topic-grid" id="topicGrid">
+    <div class="topic-empty"><i class="ra ra-hourglass"></i><br>Mavzular yuklanmoqda...</div>
+  </div>
+</main>
+
+<!-- EDITOR AREA -->
+<div class="editor-area">
+  <!-- top bar -->
+  <div class="editor-topbar">
+    <div class="task-title-bar">
+      <div class="ttb-topic"><span id="topicLabel"></span> · Topshiriq <span id="curTaskNum">—</span></div>
+      <h3 id="curTaskName">—</h3>
+    </div>
+    <div class="topbar-actions">
+      <button class="tb-btn" style="border-color:var(--accent);color:#60a5fa"><i class="ra ra-anvil"></i> Kod</button>
+      <button class="tb-btn run" id="runBtn" onclick="runCode()">▶ Run</button>
+      <button class="tb-btn submit" id="submitBtn" onclick="submitCode()">✅ Submit</button>
+    </div>
+  </div>
+
+  <!-- result banner -->
+  <div class="result-banner" id="resultBanner">
+    <span id="resultMsg"></span>
+    <span class="rb-score" id="resultScore"></span>
+  </div>
+
+  <!-- split -->
+  <div class="editor-split">
+    <!-- LEFT: code editor (always visible) -->
+    <div class="left-pane">
+      <div class="task-editor-pane" id="editorPane">
+        <div class="code-editor">
+          <div class="line-nums" id="lineNums"></div>
+          <textarea class="code-area" id="codeArea" spellcheck="false" autocomplete="off"
+            oninput="updateLines()" onkeydown="handleTab(event)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: description (top) + output (bottom) -->
+    <div class="right-pane">
+      <!-- Topshiriq matni -->
+      <div class="desc-right" id="descRight">
+        <div class="desc-right-head">
+          <div style="font-size:.68rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px"><i class="ra ra-scroll"></i> Vazifa</div>
+          <button onclick="toggleDescRight()" id="descToggleBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.7rem;font-weight:600;padding:0">▼ Ko'proq</button>
+        </div>
+        <div class="desc-right-body">
+          <div class="td-text" id="tdText" style="white-space:pre-wrap;margin-bottom:.5rem"></div>
+          <div id="tdExamples"></div>
+          <div id="tdExpandSection" style="display:none;margin-top:.6rem">
+            <div class="td-label" style="margin-bottom:.3rem">💡 Maslahat</div>
+            <div class="td-code" id="tdHint"></div>
+            <div class="td-label" style="margin:.5rem 0 .2rem">🔗 Foydali metodlar</div>
+            <div class="td-text" id="tdMethods"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Natija oynasi -->
+      <div class="pane-tabs">
+        <div class="pane-tab active" id="tab-out" onclick="switchTab('out')">🖥️ Output</div>
+        <div class="pane-tab" id="tab-tests" onclick="switchTab('tests')">🧪 Test Cases</div>
+        <div class="pane-tab" id="tab-ai" onclick="switchTab('ai')"><i class="ra ra-crystal-ball"></i> AI Tahlil</div>
+      </div>
+      <div class="output-panel" id="outPanel">
+        <div class="output-content" id="outputContent">
+          <div class="out-line out-info">// Kodni yozib, ▶ Run bosing yoki ✅ Submit qiling</div>
+          <div class="out-line out-info">// Platforma: C# · Judge0 API</div>
+        </div>
+      </div>
+      <div class="output-panel" id="testsPanel" style="display:none">
+        <div class="output-content test-results" id="testContent"></div>
+      </div>
+      <div class="ai-feedback" id="aiFeedback"></div>
+    </div>
+  </div>
+
+  <!-- status bar -->
+  <div class="status-bar">
+    <div class="sb-item"><div class="sb-dot sb-ready" id="statusDot"></div><span id="statusTxt">Tayyor</span></div>
+    <div class="sb-item"><i class="ra ra-scroll"></i> C# · .NET 8</div>
+    <div class="sb-item"><i class="ra ra-scroll-unfurled"></i> <span id="lineCount">1</span> qator</div>
+    <div class="sb-item" style="margin-left:auto">⭐ <span id="sbRating">—</span> ball · 🔥 <span id="sbStreak">—</span> kun</div>
+  </div>
+</div>
+
+<!-- SCORE MODAL -->
+<div class="score-modal-overlay" id="scoreModal">
+  <div class="score-modal" id="scoreModalInner">
+    <div class="sm-icon" id="smIcon">🎉</div>
+    <div class="sm-title" id="smTitle">Topshiriq qabul qilindi!</div>
+    <div class="sm-sub" id="smSub">Barcha test caselar o'tdi</div>
+
+    <!-- 3 ustunli statistika -->
+    <div class="sm-stats" id="smStats">
+      <div class="sm-stat">
+        <div class="sm-stat-val green" id="smTestsPassed">—/—</div>
+        <div class="sm-stat-lbl">Test cases</div>
+      </div>
+      <div class="sm-stat">
+        <div class="sm-stat-val purple" id="smAttempts">—</div>
+        <div class="sm-stat-lbl">Urinish</div>
+      </div>
+      <div class="sm-stat">
+        <div class="sm-stat-val orange" id="smScore">+0</div>
+        <div class="sm-stat-lbl">FA ball (+1/mashq)</div>
+      </div>
+    </div>
+
+    <!-- Qurol-Aslaha drop (agar tushsa) -->
+    <div class="sm-equip" id="smEquip">
+      <div class="sm-equip-label" id="smEquipLabel">🎁 Qurol-Aslaha Topildi!</div>
+      <div class="sm-equip-row">
+        <div class="sm-equip-icon" id="smEquipIcon">⚔️</div>
+        <div>
+          <div class="sm-equip-name" id="smEquipName">Qilich</div>
+          <div class="sm-equip-rar" id="smEquipRar">Noyob</div>
+          <div class="sm-equip-bonus" id="smEquipBonus"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sm-btns" id="smBtns">
+      <button class="sm-btn sm-btn-next" id="smBtnNext" onclick="nextTask()">Keyingi topshiriq →</button>
+      <button class="sm-btn sm-btn-out" onclick="closeModal()">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/frontend/js/config.js?v=3"></script>
+<script src="/static/frontend/js/auth.js?v=3"></script>
+<script src="/static/frontend/js/api.js?v=3"></script>
+<script>
+if (!Auth.requireAuth()) throw 0;
+
+// ── URL params ──────────────────────────────────────
+const _params  = new URLSearchParams(location.search);
+const TOPIC_ID = parseInt(_params.get('topic')) || null;
+const INIT_LVL = _params.get('level') || 'beginner';
+
+// ══════════════════════════════════════════════════════════════
+// DARAJA BO'YICHA TOPSHIRIQLAR (API dan yuklanadi)
+// ══════════════════════════════════════════════════════════════
+const LEVEL_TASKS_DEMO = {   // API ishlamagan holda fallback
+  beginner: [
+    {n:1,name:"String uzunligini hisoblash",status:'done',score:8,diff:'easy',
+     desc:"Foydalanuvchidan string kiriting va uning uzunligini ekranga chiqaring.",
+     hint:`string s = Console.ReadLine();\nConsole.WriteLine(s.Length);`,
+     examples:[{in:"Hello",out:"5"},{in:"Coders War",out:"10"}],
+     methods:"string.Length — string uzunligini qaytaradi",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Uzunlikni hisoblang va chiqaring\n        \n    }\n}`,
+     testCases:[{inp:"Hello",exp:"5",pass:true},{inp:"Coders War",exp:"10",pass:true},{inp:"",exp:"0",pass:true}]},
+    {n:2,name:"Katta harfga o'tkazish",status:'done',score:8,diff:'easy',
+     desc:"Kiritilgan stringni to'liq katta harflarga o'tkazib chiqaring.",
+     hint:`Console.WriteLine(s.ToUpper());`,
+     examples:[{in:"salom",out:"SALOM"},{in:"hello world",out:"HELLO WORLD"}],
+     methods:"string.ToUpper() · string.ToLower()",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Katta harfga o'tkazib chiqaring\n        \n    }\n}`,
+     testCases:[{inp:"salom",exp:"SALOM",pass:true},{inp:"hello",exp:"HELLO",pass:true},{inp:"cSharp",exp:"CSHARP",pass:true}]},
+    {n:3,name:"Stringni teskari aylantirish",status:'done',score:8,diff:'easy',
+     desc:"Berilgan stringni teskari tartibda chiqaring. Masalan: 'abc' → 'cba'",
+     hint:`char[] arr = s.ToCharArray();\nArray.Reverse(arr);\nConsole.WriteLine(new string(arr));`,
+     examples:[{in:"hello",out:"olleh"},{in:"12345",out:"54321"}],
+     methods:"string.ToCharArray() · Array.Reverse() · new string(char[])",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Teskari aylantiring\n        \n    }\n}`,
+     testCases:[{inp:"hello",exp:"olleh",pass:true},{inp:"abc",exp:"cba",pass:true},{inp:"racecar",exp:"racecar",pass:true}]},
+    {n:4,name:"So'zlar sonini hisoblash",status:'done',score:8,diff:'easy',
+     desc:"Kiritilgan jumlada nechta so'z borligini aniqlang.",
+     hint:`string[] words = s.Split(' ');\nConsole.WriteLine(words.Length);`,
+     examples:[{in:"Salom dunyo",out:"2"},{in:"Men C# o'rganaman",out:"4"}],
+     methods:"string.Split(char) · array.Length",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // So'zlar sonini hisoblang\n        \n    }\n}`,
+     testCases:[{inp:"Salom dunyo",exp:"2",pass:true},{inp:"a b c d",exp:"4",pass:true},{inp:"bitta",exp:"1",pass:true}]},
+    {n:5,name:"String boshini tekshirish",status:'todo',score:null,diff:'easy',
+     desc:"Kiritilgan string 'Hello' bilan boshlanadimi? true/false chiqaring.",
+     hint:`Console.WriteLine(s.StartsWith("Hello"));`,
+     examples:[{in:"Hello World",out:"true"},{in:"Goodbye",out:"false"}],
+     methods:"string.StartsWith() · string.EndsWith()",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // StartsWith tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"Hello World",exp:"true",pass:null},{inp:"Goodbye",exp:"false",pass:null}]},
+    {n:6,name:"Bo'shliqlarni tozalash",status:'todo',score:null,diff:'easy',
+     desc:"Kiritilgan stringning bosh va oxiridagi bo'shliqlarni olib tashlang.",
+     hint:`Console.WriteLine(s.Trim());`,
+     examples:[{in:"  salom  ",out:"salom"},{in:" hello ",out:"hello"}],
+     methods:"string.Trim() · string.TrimStart() · string.TrimEnd()",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Trim qiling\n        \n    }\n}`,
+     testCases:[{inp:"  salom  ",exp:"salom",pass:null},{inp:" hello ",exp:"hello",pass:null}]},
+    {n:7,name:"Qism string topish",status:'todo',score:null,diff:'easy',
+     desc:"'csharp' so'zi kiritilgan string ichida bormi? Contains() yordamida tekshiring.",
+     hint:`Console.WriteLine(s.ToLower().Contains("csharp"));`,
+     examples:[{in:"I love csharp",out:"true"},{in:"Python is great",out:"false"}],
+     methods:"string.Contains() · string.ToLower()",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Contains tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"I love csharp",exp:"true",pass:null},{inp:"Python is great",exp:"false",pass:null}]},
+    {n:8,name:"String almashtirish",status:'todo',score:null,diff:'easy',
+     desc:"Jumlada birinchi so'zni ikkinchi so'z bilan almashtiring (3 qator kiritish).",
+     hint:`string result = sentence.Replace(oldWord, newWord);`,
+     examples:[{in:"Salom dunyo\nSalom\nXayr",out:"Xayr dunyo"}],
+     methods:"string.Replace(old, new)",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string sentence = Console.ReadLine();\n        string oldWord  = Console.ReadLine();\n        string newWord  = Console.ReadLine();\n        \n    }\n}`,
+     testCases:[{inp:"Salom dunyo\nSalom\nXayr",exp:"Xayr dunyo",pass:null}]},
+    {n:9,name:"Raqam stringmi?",status:'todo',score:null,diff:'easy',
+     desc:"Kiritilgan string faqat raqamlardan iboratmi tekshiring.",
+     hint:`bool isNum = s.All(char.IsDigit);`,
+     examples:[{in:"12345",out:"true"},{in:"12a34",out:"false"}],
+     methods:"LINQ: .All() · char.IsDigit()",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Faqat raqam ekanini tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"12345",exp:"true",pass:null},{inp:"12a34",exp:"false",pass:null}]},
+    {n:10,name:"String birlashtirish",status:'todo',score:null,diff:'easy',
+     desc:"N ta stringni kiritib, hammasini bitta qatorda birlashtiring (bo'sh joy bilan).",
+     hint:`string[] lines = new string[n];\n// for loop bilan o'qing\nConsole.WriteLine(string.Join(" ", lines));`,
+     examples:[{in:"3\nSalom\nDunyo\nC#",out:"Salom Dunyo C#"}],
+     methods:"string.Join() · Console.ReadLine() · int.Parse()",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        int n = int.Parse(Console.ReadLine());\n        string[] parts = new string[n];\n        for (int i = 0; i < n; i++) parts[i] = Console.ReadLine();\n        // Birlashtiring\n        \n    }\n}`,
+     testCases:[{inp:"3\nSalom\nDunyo\nC#",exp:"Salom Dunyo C#",pass:null}]},
+  ],
+  beginner_project: {
+    name:"Matn tahlilchisi",score:null,done:false,
+    desc:"Matn tahlilchisi dastur yarating: foydalanuvchidan matn qabul qilib, so'zlar soni, harflar soni (bo'sh joysiz), eng uzun so'z va palindrom so'zlar ro'yxatini chiqaring.",
+    hint:`string[] words = text.Split(' ');\n// So'zlar: words.Length\n// Harflar: text.Replace(" ", "").Length\n// Eng uzun: words.OrderByDescending(w => w.Length).First()`,
+    examples:[{in:"racecar is a palindrome test",out:"So'zlar: 5\nHarflar: 28\nEng uzun: palindrome\nPalindromlar: racecar, a"}],
+    template:`using System;\nusing System.Linq;\n\nclass MiniProject {\n    static void Main() {\n        string text = Console.ReadLine();\n        string[] words = text.Split(' ');\n        \n        // 1. So'zlar sonini chiqaring\n        \n        // 2. Harflar sonini chiqaring (bo'sh joysiz)\n        \n        // 3. Eng uzun so'zni toping\n        \n        // 4. Palindromlarni toping va chiqaring\n        \n    }\n}`,
+    testCases:[{inp:"racecar is a test",exp:"So'zlar: 4",pass:null}],
+  },
+
+  intermediate: [
+    {n:1,name:"Palindrom tekshirish",status:'todo',score:null,diff:'medium',
+     desc:"Kiritilgan so'z palindrommi yoki yo'qligini aniqlang. Palindrom — teskari o'qilganda ham bir xil.",
+     hint:`bool isPalin = s == new string(s.ToCharArray().Reverse().ToArray());`,
+     examples:[{in:"racecar",out:"true"},{in:"hello",out:"false"}],
+     methods:"LINQ: .Reverse().ToArray() · string comparison",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Palindrom tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"racecar",exp:"true",pass:null},{inp:"hello",exp:"false",pass:null},{inp:"madam",exp:"true",pass:null}]},
+    {n:2,name:"Email tekshirish",status:'todo',score:null,diff:'medium',
+     desc:"Kiritilgan email manzili to'g'ri formatdami yoki yo'qligini aniqlang (@, nuqta mavjud).",
+     hint:`bool valid = email.Contains("@") && email.IndexOf('.') > email.IndexOf('@');`,
+     examples:[{in:"user@email.com",out:"valid"},{in:"notanemail",out:"invalid"}],
+     methods:"string.Contains() · string.IndexOf()",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string email = Console.ReadLine();\n        // Email to'g'riligini tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"user@email.com",exp:"valid",pass:null},{inp:"bad",exp:"invalid",pass:null}]},
+    {n:3,name:"Eng uzun so'zni topish",status:'todo',score:null,diff:'medium',
+     desc:"Kiritilgan jumladan eng uzun so'zni toping.",
+     hint:`string longest = words.OrderByDescending(w => w.Length).First();`,
+     examples:[{in:"Men dasturlashni yaxshi ko'raman",out:"dasturlashni"}],
+     methods:"LINQ: OrderByDescending · .First()",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Eng uzun so'zni toping\n        \n    }\n}`,
+     testCases:[{inp:"Men dasturlashni sevaman",exp:"dasturlashni",pass:null}]},
+    {n:4,name:"Harflar chastotasi",status:'todo',score:null,diff:'medium',
+     desc:"Kiritilgan stringdagi har bir harfning necha marta uchrashini chiqaring (kichik harf, alfavit tartibida).",
+     hint:`var freq = s.ToLower().Where(char.IsLetter).GroupBy(c=>c).OrderBy(g=>g.Key);`,
+     examples:[{in:"hello",out:"e:1\nh:1\nl:2\no:1"}],
+     methods:"LINQ: GroupBy · OrderBy · Where · char.IsLetter",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // Harflar chastotasini chiqaring\n        \n    }\n}`,
+     testCases:[{inp:"hello",exp:"e:1\nh:1\nl:2\no:1",pass:null}]},
+    {n:5,name:"Caesar shifri",status:'todo',score:null,diff:'medium',
+     desc:"Caesar shifri: har bir harfni N pozitsiyaga siljiting (faqat kichik ingliz harflari).",
+     hint:`char shifted = (char)(((c - 'a' + n) % 26) + 'a');`,
+     examples:[{in:"abc\n3",out:"def"},{in:"xyz\n3",out:"abc"}],
+     methods:"char arithmetic · modulo % 26",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine().ToLower();\n        int n   = int.Parse(Console.ReadLine());\n        // Harflarni shifrlang\n        \n    }\n}`,
+     testCases:[{inp:"abc\n3",exp:"def",pass:null},{inp:"xyz\n3",exp:"abc",pass:null}]},
+    {n:6,name:"Anagram tekshirish",status:'todo',score:null,diff:'medium',
+     desc:"Ikki so'z anagrammami tekshiring (bir xil harflar, boshqa tartib).",
+     hint:`string sorted1 = new string(s1.OrderBy(c=>c).ToArray());\nbool ok = sorted1 == new string(s2.OrderBy(c=>c).ToArray());`,
+     examples:[{in:"listen\nsilent",out:"true"},{in:"hello\nworld",out:"false"}],
+     methods:"LINQ: OrderBy · string comparison",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        string s1 = Console.ReadLine().ToLower();\n        string s2 = Console.ReadLine().ToLower();\n        // Anagram tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"listen\nsilent",exp:"true",pass:null},{inp:"hello\nworld",exp:"false",pass:null}]},
+    {n:7,name:"So'zlarni teskari tartiblash",status:'todo',score:null,diff:'medium',
+     desc:"Jumlaning so'zlarini teskari tartibda chiqaring.",
+     hint:`string result = string.Join(" ", words.Reverse());`,
+     examples:[{in:"Salom aziz dunyo",out:"dunyo aziz Salom"}],
+     methods:"LINQ: .Reverse() · string.Join()",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine();\n        // So'zlarni teskari tartibga keltiring\n        \n    }\n}`,
+     testCases:[{inp:"Salom aziz dunyo",exp:"dunyo aziz Salom",pass:null}]},
+    {n:8,name:"Takrorlanuvchi harfni topish",status:'todo',score:null,diff:'medium',
+     desc:"Stringdagi birinchi takrorlanuvchi harfni toping (kichik harfga o'tkazing).",
+     hint:`var seen = new HashSet<char>();\nforeach (char c in s.ToLower()) { if (!seen.Add(c)) { Console.WriteLine(c); break; } }`,
+     examples:[{in:"abcabc",out:"a"},{in:"programming",out:"r"}],
+     methods:"HashSet<char> · foreach · char comparison",
+     template:`using System;\nusing System.Collections.Generic;\n\nclass Solution {\n    static void Main() {\n        string s = Console.ReadLine().ToLower();\n        // Birinchi takrorlanuvchi harfni toping\n        \n    }\n}`,
+     testCases:[{inp:"abcabc",exp:"a",pass:null},{inp:"programming",exp:"r",pass:null}]},
+    {n:9,name:"Regex bilan validatsiya",status:'todo',score:null,diff:'hard',
+     desc:"Regex yordamida telefon raqamini tekshiring: +998XXXXXXXXX formati.",
+     hint:`bool valid = Regex.IsMatch(phone, @"^\\+998\\d{9}$");`,
+     examples:[{in:"+998901234567",out:"valid"},{in:"998901234567",out:"invalid"}],
+     methods:"System.Text.RegularExpressions.Regex.IsMatch()",
+     template:`using System;\nusing System.Text.RegularExpressions;\n\nclass Solution {\n    static void Main() {\n        string phone = Console.ReadLine();\n        // Regex bilan tekshiring\n        \n    }\n}`,
+     testCases:[{inp:"+998901234567",exp:"valid",pass:null},{inp:"998901234567",exp:"invalid",pass:null}]},
+    {n:10,name:"StringBulder bilan ishlash",status:'todo',score:null,diff:'hard',
+     desc:"StringBuilder yordamida 1 dan N gacha sonlarni vergul bilan birlashtiring.",
+     hint:`var sb = new StringBuilder();\nfor (int i = 1; i <= n; i++) { sb.Append(i); if (i < n) sb.Append(","); }`,
+     examples:[{in:"5",out:"1,2,3,4,5"},{in:"3",out:"1,2,3"}],
+     methods:"StringBuilder.Append() · StringBuilder.ToString()",
+     template:`using System;\nusing System.Text;\n\nclass Solution {\n    static void Main() {\n        int n = int.Parse(Console.ReadLine());\n        // StringBuilder bilan birlashtiring\n        \n    }\n}`,
+     testCases:[{inp:"5",exp:"1,2,3,4,5",pass:null},{inp:"3",exp:"1,2,3",pass:null}]},
+  ],
+  intermediate_project: {
+    name:"Parol kuchi tekshirgich",score:null,done:false,
+    desc:"Parol kuchini tekshiruvchi dastur yarating. Parol kuchi:\n- Kamida 8 belgi\n- Katta va kichik harf\n- Raqam\n- Maxsus belgi (@, !, #, $, %)\n\nChiqarish: 'Kuchsiz', 'O'rtacha', 'Kuchli'",
+    hint:`bool hasUpper = password.Any(char.IsUpper);\nbool hasDigit = password.Any(char.IsDigit);\nbool hasSpecial = "@!#$%".Any(c => password.Contains(c));`,
+    examples:[{in:"abc",out:"Kuchsiz"},{in:"Pass123",out:"O'rtacha"},{in:"Pass123!@",out:"Kuchli"}],
+    template:`using System;\nusing System.Linq;\n\nclass PasswordChecker {\n    static void Main() {\n        string password = Console.ReadLine();\n        \n        // Kuch mezonlarini tekshiring\n        bool longEnough = password.Length >= 8;\n        \n        // Natijani chiqaring\n        \n    }\n}`,
+    testCases:[{inp:"abc",exp:"Kuchsiz",pass:null},{inp:"Pass123",exp:"O'rtacha",pass:null}],
+  },
+
+  advanced: [
+    {n:1,name:"LINQ GroupBy — yosh guruhlash",status:'todo',score:null,diff:'hard',
+     desc:"N ta kishini ism:yosh formatida kiritib, 18 dan katta va kichikka ajrating va chiqaring.",
+     hint:`var groups = people.GroupBy(p => p.age >= 18 ? "Adult" : "Minor");`,
+     examples:[{in:"3\nAli:20\nBob:15\nZina:22",out:"Adult: Ali, Zina\nMinor: Bob"}],
+     methods:"LINQ: GroupBy · Select · string.Split(':')",
+     template:`using System;\nusing System.Linq;\n\nclass Solution {\n    static void Main() {\n        int n = int.Parse(Console.ReadLine());\n        var people = Enumerable.Range(0,n).Select(_=>{\n            var p=Console.ReadLine().Split(':');\n            return (name:p[0], age:int.Parse(p[1]));\n        }).ToList();\n        // GroupBy bilan guruhlang\n        \n    }\n}`,
+     testCases:[{inp:"3\nAli:20\nBob:15\nZina:22",exp:"Adult: Ali, Zina",pass:null}]},
+    {n:2,name:"Delegate va event",status:'todo',score:null,diff:'hard',
+     desc:"Hisoblash delegatini yarating: ikkita int → int. +, -, *, / uchun delegate'lar ro'yxati.",
+     hint:`Func<int,int,int> add = (a,b) => a+b;\nvar ops = new List<Func<int,int,int>>{add,...};`,
+     examples:[{in:"10\n3",out:"+:13\n-:7\n*:30\n/:3"}],
+     methods:"Func<T,T,T> · Lambda expressions",
+     template:`using System;\nusing System.Collections.Generic;\n\nclass Solution {\n    static void Main() {\n        int a = int.Parse(Console.ReadLine());\n        int b = int.Parse(Console.ReadLine());\n        // Delegate'lardan foydalaning\n        \n    }\n}`,
+     testCases:[{inp:"10\n3",exp:"+:13\n-:7\n*:30\n/:3",pass:null}]},
+    {n:3,name:"Generic Stack implementatsiya",status:'todo',score:null,diff:'hard',
+     desc:"Generic Stack<T> sinfini yarating: Push, Pop, Peek, IsEmpty metodlari bilan.",
+     hint:`class MyStack<T> {\n    private List<T> _items = new();\n    public void Push(T item) => _items.Add(item);\n    public T Pop() { ... }\n}`,
+     examples:[{in:"push 1\npush 2\npop\npeek",out:"Popped: 2\nPeek: 1"}],
+     methods:"Generic class · List<T> · Exception handling",
+     template:`using System;\nusing System.Collections.Generic;\n\nclass MyStack<T> {\n    // Stack sinfini implement qiling\n}\n\nclass Program {\n    static void Main() {\n        var stack = new MyStack<int>();\n        string line;\n        while ((line = Console.ReadLine()) != null) {\n            // Buyruqlarni bajarng\n        }\n    }\n}`,
+     testCases:[{inp:"push 5\npush 3\npop\npeek",exp:"Popped: 3\nPeek: 5",pass:null}]},
+    {n:4,name:"async/await — parallel download",status:'todo',score:null,diff:'hard',
+     desc:"3 ta URL (string) uchun 'yuklash' simulatsiya qiling. Har biri uchun Task.Delay() ishlatib, parallel bajaring.",
+     hint:`var tasks = urls.Select(async url => {\n    await Task.Delay(1000);\n    return $"{url}: OK";\n});\nvar results = await Task.WhenAll(tasks);`,
+     examples:[{in:"3\nhttps://a.com\nhttps://b.com\nhttps://c.com",out:"3 ta URL yuklandi"}],
+     methods:"async/await · Task.WhenAll() · Task.Delay()",
+     template:`using System;\nusing System.Linq;\nusing System.Threading.Tasks;\n\nclass Solution {\n    static async Task Main() {\n        int n = int.Parse(Console.ReadLine());\n        var urls = Enumerable.Range(0,n).Select(_=>Console.ReadLine()).ToArray();\n        // Parallel yuklang\n        \n    }\n}`,
+     testCases:[{inp:"3\na\nb\nc",exp:"3 ta URL yuklandi",pass:null}]},
+    {n:5,name:"Expression tree",status:'todo',score:null,diff:'hard',
+     desc:"Lambda dan expression tree yarating va qo'lda Compile() qilib chaqiring.",
+     hint:`Expression<Func<int,bool>> expr = x => x > 5;\nvar compiled = expr.Compile();\nConsole.WriteLine(compiled(7));`,
+     examples:[{in:"7",out:"true"},{in:"3",out:"false"}],
+     methods:"Expression<Func<T,TResult>> · Compile() · Lambda",
+     template:`using System;\nusing System.Linq.Expressions;\n\nclass Solution {\n    static void Main() {\n        int x = int.Parse(Console.ReadLine());\n        // Expression tree yarating: x > 5\n        \n    }\n}`,
+     testCases:[{inp:"7",exp:"true",pass:null},{inp:"3",exp:"false",pass:null}]},
+    {n:6,name:"IDisposable va using",status:'todo',score:null,diff:'hard',
+     desc:"IDisposable implement qiluvchi Resource sinfini yarating. using statement bilan ishlatib ko'rsating.",
+     hint:`class Resource : IDisposable {\n    public void Dispose() { Console.WriteLine("Resurs ozod qilindi"); }\n}`,
+     examples:[{in:"start",out:"Resurs yaratildi\nResurs ishlamoqda\nResurs ozod qilindi"}],
+     methods:"IDisposable · using statement · GC.SuppressFinalize()",
+     template:`using System;\n\nclass Resource : IDisposable {\n    // IDisposable implement qiling\n}\n\nclass Program {\n    static void Main() {\n        string cmd = Console.ReadLine();\n        // using bilan ishlatish\n        \n    }\n}`,
+     testCases:[{inp:"start",exp:"Resurs ozod qilindi",pass:null}]},
+    {n:7,name:"Covariance bilan collection",status:'todo',score:null,diff:'hard',
+     desc:"IEnumerable<T> covariance ishlatib, Animal ro'yxatidan Dog ro'yxatini qabul qiluvchi metod yozing.",
+     hint:`void PrintAnimals(IEnumerable<Animal> animals) {...}\nIEnumerable<Dog> dogs = new List<Dog>{...};\nPrintAnimals(dogs); // covariance!`,
+     examples:[{in:"3\nRex\nBuddy\nMax",out:"Rex\nBuddy\nMax"}],
+     methods:"IEnumerable<out T> covariance · Polymorphism",
+     template:`using System;\nusing System.Collections.Generic;\n\nclass Animal { public string Name {get;set;} public Animal(string n){Name=n;} }\nclass Dog : Animal { public Dog(string n):base(n){} }\n\nclass Solution {\n    static void PrintAnimals(IEnumerable<Animal> animals) {\n        foreach(var a in animals) Console.WriteLine(a.Name);\n    }\n    static void Main() {\n        int n = int.Parse(Console.ReadLine());\n        // Dog ro'yxati yarating va PrintAnimals ga bering\n        \n    }\n}`,
+     testCases:[{inp:"3\nRex\nBuddy\nMax",exp:"Rex\nBuddy\nMax",pass:null}]},
+    {n:8,name:"Reflection bilan xususiyat o'qish",status:'todo',score:null,diff:'hard',
+     desc:"Reflection orqali berilgan ob'ektning barcha public xususiyatlarini nom:qiymat formatida chiqaring.",
+     hint:`var props = obj.GetType().GetProperties();\nforeach(var p in props) Console.WriteLine($"{p.Name}:{p.GetValue(obj)}");`,
+     examples:[{in:"Ali\n25",out:"Name:Ali\nAge:25"}],
+     methods:"Type.GetProperties() · PropertyInfo.GetValue() · typeof()",
+     template:`using System;\nusing System.Reflection;\n\nclass Person { public string Name{get;set;} public int Age{get;set;} }\n\nclass Solution {\n    static void Main() {\n        string name = Console.ReadLine();\n        int age = int.Parse(Console.ReadLine());\n        var person = new Person { Name=name, Age=age };\n        // Reflection bilan chiqaring\n        \n    }\n}`,
+     testCases:[{inp:"Ali\n25",exp:"Name:Ali\nAge:25",pass:null}]},
+    {n:9,name:"Source Generator pattern",status:'todo',score:null,diff:'hard',
+     desc:"T4 template uslubida: berilgan xususiyatlar ro'yxati uchun getter/setter kodi generatsiya qiluvchi dastur yozing.",
+     hint:`string GenProp(string name, string type) =>\n    $"public {type} {name} {{ get; set; }}";`,
+     examples:[{in:"2\nName:string\nAge:int",out:"public string Name { get; set; }\npublic int Age { get; set; }"}],
+     methods:"string interpolation · Split · template generation",
+     template:`using System;\n\nclass CodeGen {\n    static string GenProp(string name, string type) {\n        // Property kodi generatsiya qiling\n        return "";\n    }\n    static void Main() {\n        int n = int.Parse(Console.ReadLine());\n        for(int i=0;i<n;i++) {\n            var parts = Console.ReadLine().Split(':');\n            Console.WriteLine(GenProp(parts[0], parts[1]));\n        }\n    }\n}`,
+     testCases:[{inp:"2\nName:string\nAge:int",exp:"public string Name { get; set; }",pass:null}]},
+    {n:10,name:"Memory<T> vs Span<T>",status:'todo',score:null,diff:'hard',
+     desc:"int[] massivning o'rta qismini Span<int> orqali sum hisoblang (slice usuli bilan).",
+     hint:`var span = arr.AsSpan(start, length);\nint sum = 0;\nforeach(int x in span) sum += x;`,
+     examples:[{in:"5\n1 2 3 4 5\n1\n3",out:"9"}],
+     methods:"AsSpan(start, length) · Span<T> · foreach",
+     template:`using System;\n\nclass Solution {\n    static void Main() {\n        int n = int.Parse(Console.ReadLine());\n        var arr = Array.ConvertAll(Console.ReadLine().Split(), int.Parse);\n        int start  = int.Parse(Console.ReadLine());\n        int length = int.Parse(Console.ReadLine());\n        // Span<int> bilan hisoblang\n        \n    }\n}`,
+     testCases:[{inp:"5\n1 2 3 4 5\n1\n3",exp:"9",pass:null}]},
+  ],
+  advanced_project: {
+    name:"Mini ORM yaratish",score:null,done:false,
+    desc:"Minimal ORM (Object-Relational Mapper) yarating:\n- [Table], [Column] attributlari\n- Reflection orqali CREATE TABLE SQL generatsiya\n- INSERT INTO SQL generatsiya\n- ToString() override bilan",
+    hint:`var props = typeof(T).GetProperties()\n    .Where(p => p.GetCustomAttribute<ColumnAttr>() != null);`,
+    examples:[{in:"User\nId:int\nName:string",out:"CREATE TABLE User (Id INT, Name VARCHAR(255));"}],
+    template:`using System;\nusing System.Linq;\nusing System.Reflection;\n\n[AttributeUsage(AttributeTargets.Class)] class TableAttr : Attribute { public string Name; public TableAttr(string n){Name=n;} }\n[AttributeUsage(AttributeTargets.Property)] class ColumnAttr : Attribute {}\n\n// Model yarating va SQL generatsiya qiling\nclass MiniORM {\n    static void Main() {\n        // ...\n    }\n}`,
+    testCases:[{inp:"User\nId:int\nName:string",exp:"CREATE TABLE User",pass:null}],
+  },
+};
+
+// Qaysi level unlocked
+const LEVEL_LOCKS = { beginner: false, intermediate: true, advanced: true };
+let curLevel  = 'beginner';
+let curIdx    = 0;
+let isProject = false;
+
+// Urinishlar soni: kalit = `${level}_${idx}` yoki `${level}_proj`
+const _taskAttempts = {};
+
+// Modal ochiq bo'lganda tushgan equipment ni saqlash
+let _pendingEquipDrop = null;
+
+function _attemptKey() { return isProject ? `${curLevel}_proj` : `${curLevel}_${curIdx}`; }
+function _getAttempts() { return _taskAttempts[_attemptKey()] || 0; }
+function _incAttempts() { const k = _attemptKey(); _taskAttempts[k] = (_taskAttempts[k] || 0) + 1; return _taskAttempts[k]; }
+
+// API dan yuklangan topshiriqlar (TOPIC_ID bo'lsa to'ldiriladi)
+let API_TASKS = JSON.parse(JSON.stringify(LEVEL_TASKS_DEMO));
+
+function getCurTasks() {
+  return API_TASKS[curLevel] || [];
+}
+function getCurProject() {
+  return API_TASKS[`${curLevel}_project`] || null;
+}
+function isProjectReady() {
+  const tasks = getCurTasks();
+  return tasks.length > 0 && tasks.every(t => t.status === 'done');
+}
+function updateProjectPanel() {
+  const projectItem = document.getElementById('projectItem');
+  const projectName = document.getElementById('projectName');
+  if (!projectItem || !projectName) return;
+  const proj = getCurProject();
+  if (!proj) {
+    projectItem.style.display = 'none';
+    return;
+  }
+  const ready = isProjectReady();
+  const done = proj.done && ready;
+  projectItem.style.display = '';
+  projectItem.className =
+    'mini-proj' + (done ? ' done' : '') + (!ready ? ' locked-project' : '');
+  projectName.textContent = ready ? proj.name : `${proj.name} · avval 10 topshiriq`;
+}
+
+/* ── Level switch ── */
+function switchLevel(level) {
+  const lockBar  = document.getElementById('lockInfoBar');
+  const lockMsg  = document.getElementById('lockInfoMsg');
+  const lockMsgs = {
+    intermediate: "🔒 O'rta daraja qulflangan — Boshlang'ich darajasi testini o'ting!",
+    advanced:     "🔒 Yuqori daraja qulflangan — O'rta daraja testini o'ting!",
+  };
+
+  if (LEVEL_LOCKS[level]) {
+    lockBar.classList.add('show');
+    lockMsg.textContent = lockMsgs[level] || '🔒 Bu daraja qulflangan.';
+    showToast(lockMsgs[level] || '🔒 Bu daraja qulflangan!');
+    return;
+  }
+  lockBar.classList.remove('show');
+
+  curLevel  = level;
+  curIdx    = 0;
+  isProject = false;
+
+  // Tab styling
+  const map    = {beginner:'lb', intermediate:'lo', advanced:'ly'};
+  const actMap = {beginner:'active-lb', intermediate:'active-lo', advanced:'active-ly'};
+  const nameMap = {beginner:"Boshlang'ich", intermediate:"O'rta", advanced:'Yuqori'};
+  const badgeCls = {beginner:'b', intermediate:'o', advanced:'y'};
+  const tabIds = {beginner:'lvTabB', intermediate:'lvTabO', advanced:'lvTabY'};
+
+  ['beginner','intermediate','advanced'].forEach(lv => {
+    const btn = document.getElementById(tabIds[lv]);
+    if (!btn) return;
+    btn.className = `lv-tab ${map[lv]}`;
+    if (LEVEL_LOCKS[lv]) btn.classList.add('locked-lv');
+    if (lv === level) btn.classList.add(actMap[lv]);
+  });
+
+  // Badge
+  const badge = document.getElementById('lvBadge');
+  badge.textContent = nameMap[level];
+  badge.className = `lv-badge ${badgeCls[level]}`;
+
+  updateProjectPanel();
+
+  renderTaskList();
+  loadTask(0);
+}
+
+/* ── Render task list ── */
+function renderTaskList(){
+  const tasks = getCurTasks();
+  const done  = tasks.filter(t=>t.status==='done').length;
+  const total = tasks.length;
+  const ball  = done; // Har bajarilgan exercise = +1 FA ball
+
+  document.getElementById('tpProgLabel').textContent = `${done} / ${total || 0} topshiriq`;
+  document.getElementById('tpBall').textContent = `+${ball} FA ball`;
+  document.getElementById('taskBar').style.width = total ? (done/total*100)+'%' : '0%';
+
+  if (!total) {
+    document.getElementById('taskListEl').innerHTML = TOPIC_ID
+      ? `<div style="text-align:center;padding:1.5rem .6rem;color:var(--muted)">
+           <i class="ra ra-hourglass" style="font-size:1.3rem;display:block;margin-bottom:.5rem;opacity:.45"></i>
+           <div style="font-size:.78rem">Bu daraja uchun topshiriqlar<br>hali kiritilmagan</div>
+         </div>`
+      : `<div style="text-align:center;padding:1.5rem .6rem;color:var(--muted)">
+           <i class="ra ra-compass" style="font-size:1.3rem;display:block;margin-bottom:.5rem;opacity:.45"></i>
+           <div style="font-size:.78rem"><a href="mainquest.html" style="color:var(--accent);font-weight:600">Darslar</a> sahifasidan<br>mavzu tanlang</div>
+         </div>`;
+    updateProjectPanel();
+    return;
+  }
+  updateProjectPanel();
+
+  document.getElementById('taskListEl').innerHTML=tasks.map((t,i)=>{
+    const aKey = `${curLevel}_${i}`;
+    const att  = _taskAttempts[aKey] || 0;
+    const isAct = !isProject && i === curIdx;
+    return `
+    <div class="task-item ${isAct?'active':''} ${t.status==='done'?'done':''}" onclick="loadTask(${i})">
+      <div class="ti-row">
+        <div class="ti-num ${t.status==='done'?'tn-done':isAct?'tn-active':'tn-todo'}">${t.status==='done'?'✓':t.n}</div>
+        <div class="ti-info">
+          <div class="ti-name">${t.name}</div>
+          <div style="display:flex;align-items:center;gap:.4rem;margin-top:.2rem">
+            <span class="ti-diff ${t.diff==='easy'?'d-easy':t.diff==='medium'?'d-med':'d-hard'}">${t.diff==='easy'?'Oson':t.diff==='medium'?"O'rta":'Qiyin'}</span>
+            ${att>0?`<span class="ti-attempts">🔄 ${att}×</span>`:''}
+          </div>
+        </div>
+        ${t.score!=null?`<div class="ti-score" style="color:#43e97b">+${t.score}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Load task ── */
+function loadTask(i){
+  curIdx=i;
+  isProject=false;
+  const t=getCurTasks()[i];
+  if(!t) return;
+  document.getElementById('curTaskNum').textContent=t.n;
+  document.getElementById('curTaskName').textContent=t.name;
+  document.getElementById('tdText').textContent=t.desc;
+  document.getElementById('tdHint').textContent=t.hint;
+  document.getElementById('tdMethods').innerHTML=t.methods;
+  document.getElementById('tdExamples').innerHTML=t.examples.map(e=>`
+    <div class="td-example">
+      <div class="ex-label">Misol</div>
+      <div class="ex-io">📥 Kiritish: <strong>${e.in.replace(/\n/g,' | ')}</strong></div>
+      <div class="ex-io"><i class="ra ra-scroll"></i> Chiqarish: <strong>${e.out}</strong></div>
+    </div>`).join('');
+  document.getElementById('codeArea').value=t.template||'';
+  updateLines();
+  clearOutput();
+  hideBanner();
+  // Ko'proq bo'limi yopilsin
+  const expSec = document.getElementById('tdExpandSection');
+  const dr = document.getElementById('descRight');
+  const dtb = document.getElementById('descToggleBtn');
+  if (expSec) expSec.style.display = 'none';
+  if (dr) dr.classList.remove('expanded');
+  if (dtb) { dtb.textContent = '▼ Ko\'proq'; _descExpanded = false; }
+  renderTestCases();
+  renderTaskList();
+}
+
+/* ── Load project ── */
+function loadProject(){
+  const p=getCurProject();
+  if(!p) return;
+  if (!isProjectReady()) {
+    showToast('Avval shu darajadagi 10 ta topshiriqni yakunlang.');
+    updateProjectPanel();
+    return;
+  }
+  isProject=true;
+  document.getElementById('curTaskNum').textContent='Loyiha';
+  document.getElementById('curTaskName').textContent=p.name;
+  document.getElementById('tdText').textContent=p.desc;
+  document.getElementById('tdHint').textContent=p.hint||'';
+  document.getElementById('tdMethods').innerHTML=p.methods||'';
+  document.getElementById('tdExamples').innerHTML=(p.examples||[]).map(e=>`
+    <div class="td-example">
+      <div class="ex-label">Misol</div>
+      <div class="ex-io">📥 Kiritish: <strong>${e.in.replace(/\n/g,' | ')}</strong></div>
+      <div class="ex-io"><i class="ra ra-scroll"></i> Chiqarish: <strong>${e.out.replace(/\n/g,' | ')}</strong></div>
+    </div>`).join('');
+  document.getElementById('codeArea').value=p.template||'';
+  updateLines(); clearOutput(); hideBanner();
+  document.getElementById('testContent').innerHTML=(p.testCases||[]).map((tc,i)=>`
+    <div class="tc-row tc-pending"><div class="tc-icon">⏳</div>
+    <div class="tc-info"><div class="tc-label">Test ${i+1}</div>
+    <div class="tc-detail">${tc.inp.replace(/\n/g,' | ')} → ${tc.exp}</div></div></div>`).join('');
+  const expSec = document.getElementById('tdExpandSection');
+  const dr = document.getElementById('descRight');
+  const dtb = document.getElementById('descToggleBtn');
+  if (expSec) expSec.style.display = 'none';
+  if (dr) dr.classList.remove('expanded');
+  if (dtb) { dtb.textContent = '▼ Ko\'proq'; _descExpanded = false; }
+  renderTaskList();
+}
+
+/* ── View switch (layout o'zgardi: desc right pane top da, code har doim ko'rinadi) ── */
+function switchView(v){ /* backward-compat, no-op */ }
+
+/* ── Desc right panel toggle ── */
+let _descExpanded = false;
+function toggleDescRight() {
+  _descExpanded = !_descExpanded;
+  const dr  = document.getElementById('descRight');
+  const sec = document.getElementById('tdExpandSection');
+  const btn = document.getElementById('descToggleBtn');
+  if (dr)  dr.classList.toggle('expanded', _descExpanded);
+  if (sec) sec.style.display = _descExpanded ? 'block' : 'none';
+  if (btn) btn.textContent = _descExpanded ? '▲ Yopish' : '▼ Ko\'proq';
+}
+
+/* ── Tab switch ── */
+function switchTab(t){
+  ['out','tests','ai'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('outPanel').style.display=t==='out'?'flex':'none';
+  document.getElementById('testsPanel').style.display=t==='tests'?'flex':'none';
+  document.getElementById('aiFeedback').classList.toggle('show',t==='ai');
+}
+
+/* ── Line numbers ── */
+function updateLines(){
+  const ta=document.getElementById('codeArea');
+  const lines=ta.value.split('\n');
+  document.getElementById('lineNums').innerHTML=lines.map((_,i)=>`<div class="ln">${i+1}</div>`).join('');
+  document.getElementById('lineCount').textContent=lines.length;
+}
+
+function handleTab(e){
+  if(e.key==='Tab'){e.preventDefault();const ta=e.target;const s=ta.selectionStart;ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;updateLines();}
+}
+
+/* ── Run code ── */
+function runCode(){
+  setStatus('run','Ishga tushirilmoqda...');
+  switchView('code'); switchTab('out');
+  const out=document.getElementById('outputContent');
+  out.innerHTML='<div class="out-line out-info">▶ Kodni bajarilmoqda (C# · .NET 8)...</div>';
+  setTimeout(()=>{
+    const t=isProject ? getCurProject() : getCurTasks()[curIdx];
+    if(!t){setStatus('ready','Tayyor');return;}
+    const ex=(t.examples && t.examples[0]) || (t.testCases && t.testCases[0] ? { in: t.testCases[0].inp, out: t.testCases[0].exp } : { in: '', out: 'Natija serverda tekshiriladi' });
+    out.innerHTML=`
+      <div class="out-line out-info">✅ Kompilyatsiya muvaffaqiyatli</div>
+      <div class="out-line out-info">📥 Test kiritish: "${ex.in.replace(/\n/g,' | ')}"</div>
+      <div class="out-line" style="height:1px;background:rgba(255,255,255,0.06);margin:.3rem 0"></div>
+      <div class="out-line out-success">${ex.out}</div>
+      <div class="out-line" style="height:1px;background:rgba(255,255,255,0.06);margin:.3rem 0"></div>
+      <div class="out-line out-info"><i class="ra ra-hourglass"></i> Vaqt: ${Math.floor(Math.random()*50+20)}ms · Xotira: ${Math.floor(Math.random()*8+12)}MB</div>`;
+    setStatus('ready','Tayyor');
+  },1200);
+}
+
+/* ── Submit code (real Judge0 API) ── */
+let _pollTimer = null;
+
+async function submitCode() {
+  const code = document.getElementById('codeArea').value.trim();
+  if (!code) { showToast('❗ Avval kod yozing!'); return; }
+  const t = isProject ? getCurProject() : getCurTasks()[curIdx];
+  if (!t) return;
+
+  const attemptNo = _incAttempts();
+  renderTaskList();
+
+  setStatus('run', `Tekshirilmoqda... (${attemptNo}-urinish)`);
+  switchView('code');
+  switchTab('tests');
+
+  // Pending placeholder rows
+  const tcs = t.testCases || [];
+  document.getElementById('testContent').innerHTML = tcs.length
+    ? tcs.map((tc, i) => `
+        <div class="tc-row tc-pending" id="tc${i}">
+          <div class="tc-icon">⏳</div>
+          <div class="tc-info"><div class="tc-label">Test case ${i+1}</div>
+            <div class="tc-detail">Kiritish: "${String(tc.inp||'').replace(/\n/g,' | ')}" · Kutilgan: "${tc.exp}"</div></div>
+          <div class="tc-time">—</div>
+        </div>`).join('')
+    : '<div class="tc-row tc-pending"><div class="tc-icon">⏳</div><div class="tc-info"><div class="tc-label">Baholanmoqda...</div></div></div>';
+
+  try {
+    if (!t.id) { _simulateSubmit(t); return; }   // demo task — fallback
+    const res = await api.submitCode({ task: t.id, code, language: 'csharp' });
+    _pollSubmission(res.id, t);
+  } catch (err) {
+    setStatus('ready', 'Tayyor');
+    showBanner(false, '❌ Yuborishda xato: ' + (err.message || 'Server xatosi'), '');
+  }
+}
+
+function _pollSubmission(subId, t) {
+  if (_pollTimer) clearInterval(_pollTimer);
+  let attempts = 0;
+  _pollTimer = setInterval(async () => {
+    attempts++;
+    if (attempts > 30) {              // 60 soniya maksimum
+      clearInterval(_pollTimer);
+      setStatus('ready', 'Tayyor');
+      showBanner(false, '❌ Vaqt tugadi — server javob bermadi', '');
+      return;
+    }
+    try {
+      const sub = await api.submission(subId);
+      if (sub.status === 'pending' || sub.status === 'running') return;
+      clearInterval(_pollTimer);
+      setStatus('ready', 'Tayyor');
+
+      const results = sub.test_results || [];
+      results.forEach((r, i) => {
+        const row = document.getElementById('tc' + i);
+        if (!row) return;
+        row.className = 'tc-row ' + (r.passed ? 'tc-pass' : 'tc-fail');
+        row.querySelector('.tc-icon').textContent = r.passed ? '✅' : '❌';
+        row.querySelector('.tc-label').textContent = r.passed
+          ? `Test case ${i+1} — O'tdi`
+          : `Test case ${i+1} — Xato`;
+        const ms = r.runtime_ms || r.time_ms;
+        row.querySelector('.tc-time').textContent = ms ? `${ms}ms` : '—';
+      });
+
+      if (sub.status === 'passed') {
+        showSuccess(t, sub);
+        // Equipment drop tekshiruvi — bildiruv API orqali keladi
+        // Lekin frontend ham inventarni tekshirib drop ko'rsatadi
+        _checkEquipmentDrop();
+      } else {
+        const passed = results.filter(r => r.passed).length;
+        showError(passed, results.length || 1);
+      }
+    } catch(e) { /* polling davom etadi */ }
+  }, 2000);
+}
+
+let _lastInvCount = 0;
+async function _checkEquipmentDrop() {
+  try {
+    await new Promise(r => setTimeout(r, 3000)); // Celery task tugashini kutish
+    const inv = await api.inventory().catch(() => null);
+    if (!inv) return;
+    const items = api.list(inv);
+    if (_lastInvCount > 0 && items.length > _lastInvCount) {
+      const newItems = items.slice(0, items.length - _lastInvCount);
+      newItems.forEach(ue => {
+        // Modal ochiq bo'lsa — modal ichida ko'rsat, aks holda floating notification
+        if (document.getElementById('scoreModal').classList.contains('open')) {
+          _showEquipInModal(ue.equipment);
+        } else {
+          showEquipmentDrop(ue.equipment);
+        }
+      });
+    }
+    _lastInvCount = items.length;
+  } catch(e) {}
+}
+
+function _showEquipInModal(eq) {
+  if (!eq) return;
+  const RARITY_COLORS = {common:'#94a3b8',rare:'#4299e1',epic:'#a855f7',legendary:'#ffd700'};
+  const RARITY_UZ    = {common:'Oddiy',rare:'Noyob',epic:'Epic',legendary:'⭐ Afsonaviy'};
+  const col = RARITY_COLORS[eq.rarity] || '#94a3b8';
+  const el  = document.getElementById('smEquip');
+  el.style.borderColor = col;
+  el.style.background  = `linear-gradient(135deg,rgba(0,0,0,.2),${col}11)`;
+  document.getElementById('smEquipLabel').style.color = col;
+  document.getElementById('smEquipIcon').textContent  = eq.icon || '⚔️';
+  document.getElementById('smEquipName').textContent  = eq.name || 'Qurol';
+  document.getElementById('smEquipRar').textContent   = RARITY_UZ[eq.rarity] || eq.rarity;
+  document.getElementById('smEquipRar').style.color   = col;
+  const bonus = [eq.attack_bonus?`⚔️ +${eq.attack_bonus}% hujum`:'',eq.defense_bonus?`🛡️ +${eq.defense_bonus}% himoya`:''].filter(Boolean).join('  ');
+  document.getElementById('smEquipBonus').textContent = bonus;
+  el.classList.add('show');
+}
+
+function _simulateSubmit(t) {
+  // Demo fallback — TOPIC_ID yo'q yoki task.id yo'q
+  const tcs = t.testCases || [];
+  if (!tcs.length) { setStatus('ready','Tayyor'); showSuccess(t, null); return; }
+  let passed = 0;
+  tcs.forEach((_, i) => {
+    setTimeout(() => {
+      const ms = Math.floor(Math.random() * 60 + 20);
+      const ok = Math.random() > 0.15 || t.status === 'done';
+      if (ok) passed++;
+      const row = document.getElementById('tc' + i);
+      if (row) {
+        row.className = 'tc-row ' + (ok ? 'tc-pass' : 'tc-fail');
+        row.querySelector('.tc-icon').textContent = ok ? '✅' : '❌';
+        row.querySelector('.tc-label').textContent = ok
+          ? `Test case ${i+1} — O'tdi`
+          : `Test case ${i+1} — Xato`;
+        row.querySelector('.tc-time').textContent = ms + 'ms';
+      }
+      if (i === tcs.length - 1) {
+        setStatus('ready', 'Tayyor');
+        if (passed === tcs.length) showSuccess(t, null);
+        else showError(passed, tcs.length);
+      }
+    }, 400 * (i + 1));
+  });
+}
+
+function showSuccess(t, sub) {
+  // FA ball: har exercise +1, project — o'qituvchi beradi (fa_project_score)
+  const pts   = (sub && sub.score_awarded) || (isProject ? 0 : 1);
+  const total = (sub && sub.test_results ? sub.test_results.length : null) || (t.testCases||[]).length || 1;
+  const att   = _getAttempts();
+  const ptsTxt = isProject ? 'Loyiha topshirildi' : `+${pts} FA ball`;
+
+  showBanner(true, isProject ? `✅ Loyiha o'qituvchiga yuborildi` : `✅ Barcha test caselar o'tdi`,
+    (isProject ? '' : `<span class="rb-chip rb-tests">${total}/${total} test</span>`) +
+    `<span class="rb-chip rb-attempts">🔄 ${att}-urinish</span>` +
+    `<span class="rb-score">${ptsTxt}</span>`);
+  showAiFeedback(true, t);
+
+  if (isProject) {
+    const p = getCurProject(); if (p) { p.done = true; p.score = pts; }
+  } else {
+    const tasks = getCurTasks();
+    if (tasks[curIdx]) { tasks[curIdx].status = 'done'; tasks[curIdx].score = pts; }
+  }
+  renderTaskList();
+
+  setTimeout(() => {
+    const modal = document.getElementById('scoreModalInner');
+    modal.classList.remove('error-modal');
+
+    document.getElementById('smIcon').textContent          = att === 1 ? '🏆' : '🎉';
+    document.getElementById('smTitle').textContent         = "Topshiriq qabul qilindi!";
+    document.getElementById('smSub').textContent           = `${t.name}`;
+    document.getElementById('smStats').className           = 'sm-stats';
+    document.getElementById('smTestsPassed').textContent   = `${total}/${total}`;
+    document.getElementById('smTestsPassed').className     = 'sm-stat-val green';
+    document.getElementById('smAttempts').textContent      = att;
+    document.getElementById('smScore').textContent         = isProject ? '—' : `+${pts}`;
+
+    // Equipment drop — agar topilgan bo'lsa
+    document.getElementById('smEquip').classList.remove('show');
+
+    // Keyingi tugma matni
+    const tasks = getCurTasks();
+    const isLast = !isProject && curIdx >= tasks.length - 1;
+    document.getElementById('smBtnNext').textContent =
+      isProject ? 'Darslarga qaytish →' : (isLast ? 'Loyihaga o\'tish →' : 'Keyingi topshiriq →');
+
+    document.getElementById('scoreModal').classList.add('open');
+  }, 700);
+}
+
+let _errorModalTimer = null;
+
+function showError(passed, total) {
+  const att = _getAttempts();
+  showBanner(false,
+    `❌ ${passed}/${total} test case o'tdi`,
+    `<span class="rb-chip rb-attempts">🔄 ${att}-urinish</span>`);
+  showAiFeedback(false, isProject ? getCurProject() : getCurTasks()[curIdx]);
+
+  // 3+ urinishdan keyin hint modal — oldingi timeoutni bekor qilish
+  if (_errorModalTimer) { clearTimeout(_errorModalTimer); _errorModalTimer = null; }
+  if (att >= 3) {
+    _errorModalTimer = setTimeout(() => {
+      _errorModalTimer = null;
+      const modal = document.getElementById('scoreModalInner');
+      modal.classList.add('error-modal');
+      document.getElementById('smIcon').textContent        = '😓';
+      document.getElementById('smTitle').textContent       = `${passed}/${total} test o'tdi`;
+      document.getElementById('smSub').textContent         = `${att}-urinish · Quyidagi maslahatni o'qib qayta urinib ko'ring`;
+      document.getElementById('smStats').className         = 'sm-stats error';
+      document.getElementById('smTestsPassed').textContent = `${passed}/${total}`;
+      document.getElementById('smTestsPassed').className   = 'sm-stat-val green'; // gradient error via CSS
+      document.getElementById('smAttempts').textContent    = att;
+      document.getElementById('smScore').textContent       = '—';
+      document.getElementById('smEquip').classList.remove('show');
+
+      // Tugmalar: "Qayta urinish" va "Maslahat ko'rish"
+      document.getElementById('smBtnNext').textContent = 'Maslahat ko\'rish →';
+      document.getElementById('smBtnNext').onclick = () => {
+        closeModal();
+        switchView('desc');
+        document.getElementById('smBtnNext').onclick = nextTask;
+      };
+
+      document.getElementById('scoreModal').classList.add('open');
+    }, 800);
+  }
+}
+
+function showBanner(ok, msg, rightHtml) {
+  const b = document.getElementById('resultBanner');
+  b.className = 'result-banner ' + (ok ? 'success' : 'error');
+  document.getElementById('resultMsg').textContent = msg;
+  const rs = document.getElementById('resultScore');
+  if (rightHtml) { rs.innerHTML = rightHtml; rs.style.display = 'flex'; rs.style.gap = '.4rem'; rs.style.alignItems = 'center'; }
+  else { rs.innerHTML = ''; rs.style.display = 'none'; }
+}
+function hideBanner(){document.getElementById('resultBanner').className='result-banner';}
+
+function showAiFeedback(ok,t){
+  const ai=document.getElementById('aiFeedback');
+  ai.innerHTML=ok?`
+    <div class="ai-bubble">
+      <div class="ai-head"><i class="ra ra-crystal-ball"></i> AI Tahlil · Ajoyib!</div>
+      <p>Kodingiz barcha test caselardan muvaffaqiyatli o'tdi. <strong>Kuchli tomonlar:</strong> mantiqiy tuzilish to'g'ri, o'zgaruvchilar nomlanishi yaxshi.</p>
+    </div>
+    <div class="ai-bubble">
+      <div class="ai-head"><i class="ra ra-lit-candelabra"></i> Optimizatsiya</div>
+      <p>Kodingizni yanada qisqartirish mumkin. <code>string.Length</code> o'rniga LINQ <code>.Count()</code> ham ishlatsa bo'ladi, ammo <code>Length</code> O(1) — tezroq.</p>
+    </div>
+    <div class="ai-bubble">
+      <div class="ai-head">🚀 Keyingi qadam</div>
+      <p>Ushbu mavzu bo'yicha <strong>Advanced darajasi</strong>ni ham sinab ko'ring — u yerda regex bilan string validatsiya mavzusi mavjud.</p>
+    </div>`:`
+    <div class="ai-bubble">
+      <div class="ai-head"><i class="ra ra-crystal-ball"></i> AI Xato tahlili</div>
+      <p>Ba'zi test caselar xato chiqdi. Ko'pincha sabab: <strong>bo'sh string</strong> yoki <strong>maxsus belgilar</strong> holati hisoblanmagan.</p>
+    </div>
+    <div class="ai-bubble">
+      <div class="ai-head"><i class="ra ra-lit-candelabra"></i> Maslahat</div>
+      <p>Kiritilgan qiymat bo'sh bo'lishi mumkin. Tekshiring: <code>if (string.IsNullOrEmpty(s))</code> — bu holatni alohida qayta ishlang.</p>
+    </div>`;
+}
+
+function renderTestCases(){
+  const t=isProject ? getCurProject() : getCurTasks()[curIdx];
+  if(!t) return;
+  document.getElementById('testContent').innerHTML=t.testCases.map((tc,i)=>`
+    <div class="tc-row ${tc.pass===true?'tc-pass':tc.pass===false?'tc-fail':'tc-pending'}">
+      <div class="tc-icon">${tc.pass===true?'✅':tc.pass===false?'❌':'⏳'}</div>
+      <div class="tc-info">
+        <div class="tc-label">Test case ${i+1} ${tc.pass===true?"— O'tdi":tc.pass===false?'— Xato':'— Kutilmoqda'}</div>
+        <div class="tc-detail">📥 "${tc.inp.replace(/\n/g,' | ')}" → 📤 "${tc.exp}"</div>
+      </div>
+      <div class="tc-time">—</div>
+    </div>`).join('');
+}
+
+function clearOutput(){
+  document.getElementById('outputContent').innerHTML='<div class="out-line out-info">// Kodni yozib, ▶ Run bosing yoki ✅ Submit qiling</div><div class="out-line out-info">// Platforma: C# · Judge0 API</div>';
+  document.getElementById('aiFeedback').innerHTML='';
+  document.getElementById('aiFeedback').classList.remove('show');
+  document.getElementById('tab-ai').classList.remove('active');
+  document.getElementById('tab-out').classList.add('active');
+}
+
+function setStatus(s,t){
+  const dot=document.getElementById('statusDot');
+  dot.className='sb-dot '+(s==='run'?'sb-run':'sb-ready');
+  document.getElementById('statusTxt').textContent=t;
+}
+
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1f3a;border:1px solid rgba(37,99,235,0.4);border-radius:12px;padding:.65rem 1rem;font-size:.83rem;font-weight:600;z-index:999;animation:ft .3s ease;box-shadow:0 8px 20px rgba(0,0,0,.3)';
+  t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+const RARITY_COLORS_DROP = {common:'#94a3b8',rare:'#4299e1',epic:'#a855f7',legendary:'#ffd700'};
+const RARITY_UZ_DROP     = {common:'Oddiy',rare:'Noyob',epic:'Epic',legendary:'⭐ Afsonaviy'};
+
+function showEquipmentDrop(eq) {
+  /* eq = { icon, name, rarity, attack_bonus, defense_bonus } */
+  const col = RARITY_COLORS_DROP[eq.rarity] || '#94a3b8';
+  const rar = RARITY_UZ_DROP[eq.rarity] || eq.rarity;
+  const bonus = [
+    eq.attack_bonus  ? `⚔️ +${eq.attack_bonus}% hujum`  : '',
+    eq.defense_bonus ? `🛡️ +${eq.defense_bonus}% himoya` : '',
+  ].filter(Boolean).join('  ');
+
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;top:1.5rem;right:1.5rem;z-index:1000;
+    background:linear-gradient(135deg,#0f1628,#1a1f3a);
+    border:2px solid ${col};border-radius:18px;padding:1.2rem 1.4rem;
+    box-shadow:0 0 30px ${col}44,0 8px 32px rgba(0,0,0,.5);
+    animation:dropIn .4s cubic-bezier(.175,.885,.32,1.275);min-width:240px;max-width:300px`;
+  el.innerHTML = `
+    <div style="font-size:.68rem;font-weight:800;color:${col};letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.5rem">
+      🎁 Qurol-Aslaha Topildi!
+    </div>
+    <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:.6rem">
+      <span style="font-size:2.5rem;filter:drop-shadow(0 0 8px ${col})">${eq.icon}</span>
+      <div>
+        <div style="font-size:1rem;font-weight:800">${eq.name}</div>
+        <div style="font-size:.72rem;color:${col};font-weight:700">${rar}</div>
+      </div>
+    </div>
+    <div style="font-size:.78rem;color:#8892b0">${bonus}</div>
+    <div style="font-size:.7rem;color:#4a5568;margin-top:.4rem">Profil → Inventar da ko'ring</div>`;
+  document.body.appendChild(el);
+
+  // Yulduzcha effekti
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('div');
+    const ang = (i / 6) * 360;
+    s.style.cssText = `position:fixed;top:2rem;right:calc(1.5rem + 150px);z-index:1001;
+      width:6px;height:6px;border-radius:50%;background:${col};
+      animation:star${i} .8s ease-out forwards`;
+    document.body.appendChild(s);
+    const keyframes = `@keyframes star${i}{
+      0%{transform:translate(0,0) scale(1);opacity:1}
+      100%{transform:translate(${Math.cos(ang*Math.PI/180)*60}px,${Math.sin(ang*Math.PI/180)*60}px) scale(0);opacity:0}
+    }`;
+    const st = document.createElement('style');
+    st.textContent = keyframes;
+    document.head.appendChild(st);
+    setTimeout(() => { s.remove(); st.remove(); }, 900);
+  }
+
+  setTimeout(() => el.remove(), 5000);
+}
+
+const _st=document.createElement('style');
+_st.textContent='@keyframes ft{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}} @keyframes dropIn{from{opacity:0;transform:translateX(20px) scale(.9)}to{opacity:1;transform:none}}';
+document.head.appendChild(_st);
+
+function nextTask() {
+  closeModal();
+  const tasks = getCurTasks();
+  if (!isProject && curIdx < tasks.length - 1) loadTask(curIdx + 1);
+  else if (!isProject) loadProject();
+  else window.location.href = TOPIC_ID ? `mainquest.html?topic=${TOPIC_ID}` : 'mainquest.html';
+}
+function closeModal() {
+  document.getElementById('scoreModal').classList.remove('open');
+  // Error yo'lida o'zgartirilgan handler ni tiklash
+  const btn = document.getElementById('smBtnNext');
+  btn.textContent = 'Keyingi topshiriq →';
+  btn.onclick = nextTask;
+}
+
+/* ── API task mapping ── */
+function _mapTask(t, idx) {
+  return {
+    id: t.id,
+    n: t.order_number || t.order || (idx + 1),
+    name: t.title || t.name || `Topshiriq ${idx+1}`,
+    status: t.is_completed ? 'done' : 'todo',
+    score: t.earned_points || null,
+    diff: t.difficulty || 'medium',
+    desc: t.description || '',
+    hint: t.hint || t.solution_hint || '',
+    examples: Array.isArray(t.examples) ? t.examples : [],
+    methods: t.useful_methods || t.methods || '',
+    template: t.template_code || t.starter_code || 'using System;\n\nclass Solution {\n    static void Main() {\n        \n    }\n}',
+    testCases: Array.isArray(t.test_cases)
+      ? t.test_cases.map(tc => ({ inp: tc.stdin || tc.input || '', exp: tc.expected_output || tc.output || tc.stdout || '', pass: null }))
+      : [],
+  };
+}
+function _mapProject(t) {
+  const base = _mapTask(t, 0);
+  base.done = t.is_completed || false;
+  return base;
+}
+
+/* ── Topic chooser ── */
+let _topicChooser = { modules: [], topics: [], scoreMap: {}, activeModule: null };
+
+function _isTopicCompleted(score) {
+  return !!(score && (score.is_completed || score.advanced_test_passed || (score.total_score || 0) >= 70));
+}
+
+function _buildTopicViewModel() {
+  const sorted = [..._topicChooser.topics].sort((a, b) =>
+    ((a.module_number || 1) - (b.module_number || 1)) || ((a.number || 0) - (b.number || 0))
+  );
+  let previousCompleted = true;
+  return sorted.map(topic => {
+    const score = _topicChooser.scoreMap[topic.id] || {};
+    const open = previousCompleted;
+    previousCompleted = _isTopicCompleted(score);
+    return { topic, score, open };
+  });
+}
+
+function _renderTopicFilters() {
+  const el = document.getElementById('topicFilterTabs');
+  if (!el) return;
+  const modules = _topicChooser.modules.length
+    ? _topicChooser.modules
+    : [{ number: 1, title: '1-semestr' }];
+  if (!_topicChooser.activeModule) _topicChooser.activeModule = modules[0].number;
+  el.innerHTML = modules.map(m => `
+    <button class="topic-filter-tab ${m.number === _topicChooser.activeModule ? 'active' : ''}"
+      onclick="setTopicFilter(${m.number})">${m.number}-Semestr</button>
+  `).join('');
+}
+
+function setTopicFilter(moduleNumber) {
+  _topicChooser.activeModule = moduleNumber;
+  _renderTopicFilters();
+  _renderTopicCards();
+}
+
+function _renderTopicCards() {
+  const grid = document.getElementById('topicGrid');
+  if (!grid) return;
+  const rows = _buildTopicViewModel().filter(row =>
+    (row.topic.module_number || row.topic.module || 1) === _topicChooser.activeModule
+  );
+  if (!rows.length) {
+    grid.innerHTML = '<div class="topic-empty"><i class="ra ra-scroll"></i><br>Bu semestr uchun mavzu topilmadi.</div>';
+    return;
+  }
+
+  grid.innerHTML = rows.map(({ topic, score, open }) => {
+    const total = Math.round(score.total_score || 0);
+    const levelPills = [
+      ['Bosh.', true],
+      ["O'rta", !!score.beginner_test_passed],
+      ['Yuqori', !!score.intermediate_test_passed],
+    ].map(([label, isOpen]) => `<span class="topic-level-pill ${isOpen ? 'open' : 'lock'}">${isOpen ? '✓' : '🔒'} ${label}</span>`).join('');
+    return `
+      <article class="topic-card ${open ? '' : 'locked'}" onclick="choosePracticeTopic(${topic.id}, ${open ? 'true' : 'false'})">
+        <span class="topic-status ${open ? '' : 'locked'}">${open ? 'Ochiq' : 'Qulflangan'}</span>
+        <div class="topic-card-top">
+          <div class="topic-num">T${String(topic.number || '').padStart(2, '0')}</div>
+          <div class="topic-title">${topic.title || 'Mavzu'}</div>
+        </div>
+        <div class="topic-meta">
+          ${topic.module_number || _topicChooser.activeModule}-semestr · ${total}/100 ball<br>
+          ${open ? 'Topshiriqlar va loyiha shu mavzuga mos yuklanadi.' : 'Avval oldingi mavzuni yakunlang.'}
+        </div>
+        <div class="topic-level-row">${levelPills}</div>
+      </article>
+    `;
+  }).join('');
+}
+
+function choosePracticeTopic(topicId, open) {
+  if (!open) {
+    showToast('🔒 Bu mavzu qulflangan. Avval oldingi mavzuni yakunlang.');
+    return;
+  }
+  window.location.href = `sidequest.html?topic=${topicId}&level=beginner`;
+}
+
+async function _fetchAllPages(path) {
+  let data = await api.get(path);
+  const rows = api.list(data);
+  while (data && data.next) {
+    const nextUrl = new URL(data.next);
+    const nextPath = nextUrl.pathname.replace(/^\/api/, '') + nextUrl.search;
+    data = await api.get(nextPath);
+    rows.push(...api.list(data));
+  }
+  return rows;
+}
+
+async function showTopicChooser() {
+  document.querySelector('.task-panel').style.display = 'none';
+  document.querySelector('.editor-area').style.display = 'none';
+  document.getElementById('topicSelectScreen').style.display = 'block';
+
+  try {
+    const [modules, topics, scores] = await Promise.all([
+      _fetchAllPages('/courses/modules/'),
+      _fetchAllPages('/courses/topics/?ordering=number'),
+      _fetchAllPages('/courses/scores/'),
+    ]);
+    _topicChooser.modules = modules.sort((a, b) => (a.number || 0) - (b.number || 0));
+    _topicChooser.topics = topics.sort((a, b) =>
+      ((a.module_number || 1) - (b.module_number || 1)) || ((a.number || 0) - (b.number || 0))
+    );
+    _topicChooser.scoreMap = {};
+    scores.forEach(score => { _topicChooser.scoreMap[score.topic] = score; });
+    _topicChooser.activeModule = _topicChooser.modules[0]?.number || 1;
+    _renderTopicFilters();
+    _renderTopicCards();
+  } catch (e) {
+    document.getElementById('topicGrid').innerHTML =
+      `<div class="topic-empty"><i class="ra ra-cancel"></i><br>Mavzular yuklanmadi: ${e.message || 'server xatosi'}</div>`;
+  }
+}
+
+/* ── Load tasks from API ── */
+async function loadTasksFromAPI() {
+  if (!TOPIC_ID) return;
+  try {
+    const [exRes, prRes] = await Promise.all([
+      api.tasks({ topic: TOPIC_ID, task_category: 'exercise' }),
+      api.tasks({ topic: TOPIC_ID, task_category: 'project' }),
+    ]);
+    const exercises = api.list(exRes);
+    const projects  = api.list(prRes);
+    if (!exercises.length && !projects.length) return;
+    ['beginner', 'intermediate', 'advanced'].forEach(lv => {
+      const lvEx = exercises.filter(t => t.level === lv).sort((a,b) => (a.order_number||a.order||a.id) - (b.order_number||b.order||b.id));
+      if (lvEx.length) API_TASKS[lv] = lvEx.map(_mapTask);
+      const proj = projects.find(t => t.level === lv);
+      if (proj) API_TASKS[lv + '_project'] = _mapProject(proj);
+    });
+  } catch(e) {
+    console.warn('Tasks API xato, demo data ishlatiladi:', e.message);
+  }
+}
+
+/* ── Main init ── */
+async function initSidequest() {
+  Auth.fillUserUI();
+
+  // Real user stats
+  try {
+    const me = await api.me();
+    const sp = me.student_profile;
+    if (sp) {
+      document.getElementById('sbRating').textContent = sp.rating_score || 0;
+      document.getElementById('sbStreak').textContent = sp.current_streak || 0;
+    }
+  } catch(e) {}
+
+  if (!TOPIC_ID) {
+    await showTopicChooser();
+    return;
+  }
+
+  // Topic meta
+  if (TOPIC_ID) {
+    try {
+      const topic = await api.topic(TOPIC_ID);
+      const name  = topic.title || topic.name || '';
+      const label = `${topic.module_number ? topic.module_number + '-semestr · ' : ''}${name}`;
+      if (label) document.getElementById('tpMeta').textContent = label;
+      // Editor topbar dagi mavzu nomi
+      const tlEl = document.getElementById('topicLabel');
+      if (tlEl && name) tlEl.textContent = name;
+    } catch(e) {}
+
+    await loadTasksFromAPI();
+
+    // Inventar sonini eslaymiz (drop detection uchun)
+    api.inventory().then(inv => {
+      _lastInvCount = api.list(inv).length;
+    }).catch(() => {});
+
+    // Level locks from score
+    try {
+      const scRes = await api.topicScore(TOPIC_ID);
+      const sc = api.list(scRes)[0];
+      if (sc) {
+        LEVEL_LOCKS.intermediate = !sc.beginner_test_passed;
+        LEVEL_LOCKS.advanced     = !sc.intermediate_test_passed;
+        ['intermediate','advanced'].forEach(lv => {
+          const id = lv === 'intermediate' ? 'lvTabO' : 'lvTabY';
+          document.getElementById(id).classList.toggle('locked-lv', LEVEL_LOCKS[lv]);
+        });
+      }
+    } catch(e) {}
+  }
+
+  switchLevel(INIT_LVL);
+}
+
+initSidequest();
+</script>
+<script>
+(async function(){
+  if(typeof api==='undefined'||typeof Auth==='undefined'||!Auth.isLoggedIn())return;
+  try{const d=await api.msgUnread();const b=document.getElementById('msgBadge');if(b&&d?.unread>0){b.textContent=d.unread>9?'9+':d.unread;b.style.display='';}}catch(e){}
+})();
+</script>
+<script src="/static/frontend/js/medieval-icons.js"></script>
+</body>
+</html>

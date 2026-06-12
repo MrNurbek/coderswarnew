@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Coders War — Trayektoriya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nagoshiashumari/Rpg-Awesome/css/rpg-awesome.min.css">
+  <style>
+    :root{--bg:#0a0e1a;--bg2:#0f1628;--bg3:#141c35;--accent:#2563eb;--accent2:#2dd4bf;--accent3:#43e97b;--gold:#ffd700;--text:#e8eaf6;--muted:#8892b0;--card:rgba(255,255,255,0.04);--border:rgba(37,99,235,0.2);--sidebar:220px}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    h1,h2,h3,h4,h5,h6,.sb-logo a,.nav-section,.card-title{font-family:'MedievalSharp','Segoe UI',system-ui,sans-serif}
+    body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden}
+
+    /* SIDEBAR */
+    .sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50}
+    .sb-logo{padding:1.5rem 1.2rem 1rem;border-bottom:1px solid var(--border)}
+    .sb-logo a{font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#2563eb,#2dd4bf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
+    .sb-logo .sub{font-size:.62rem;color:var(--muted);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sb-nav{flex:1;padding:1rem .8rem;overflow-y:auto}
+    .nav-section{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;padding:.6rem .5rem .3rem;margin-top:.5rem}
+    .nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-radius:12px;cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:500;transition:all .2s;text-decoration:none;margin-bottom:.15rem}
+    .nav-item:hover{background:rgba(37,99,235,0.1);color:var(--text)}
+    .nav-item.active{background:rgba(37,99,235,0.18);color:#60a5fa;font-weight:600}
+    .nav-item .icon{font-size:1rem;width:20px;text-align:center}
+    .nav-item .badge{margin-left:auto;background:var(--accent2);color:#fff;font-size:.65rem;font-weight:700;padding:.1rem .45rem;border-radius:10px}
+    .sb-bottom{padding:1rem .8rem;border-top:1px solid var(--border)}
+    .sb-user{display:flex;align-items:center;gap:.75rem}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#2dd4bf);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;flex-shrink:0}
+    .sb-user .info .name{font-size:.88rem;font-weight:600}
+    .sb-user .info .role{font-size:.72rem;color:var(--muted)}
+    .logout-btn{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.3rem;border-radius:8px;transition:color .2s}
+    .logout-btn:hover{color:var(--accent2)}
+
+    /* MAIN */
+    .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+    .topbar-left h2{font-size:1.05rem;font-weight:700}
+    .topbar-left .breadcrumb{font-size:.78rem;color:var(--muted);margin-top:.1rem}
+    .topbar-right{display:flex;align-items:center;gap:.7rem}
+    .btn{padding:.5rem 1.1rem;border-radius:10px;font-size:.83rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+    .btn-primary{background:linear-gradient(135deg,#2563eb,#2563eb);color:#fff}
+    .btn-primary:hover{opacity:.9}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+    .content{padding:2rem;flex:1}
+
+    /* CARD */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.5rem}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+    .card-title{font-size:.95rem;font-weight:700}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:2rem}
+    @media(max-width:1100px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+    .stat-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem;position:relative;overflow:hidden;transition:border-color .3s,transform .3s}
+    .stat-box:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .stat-box .stat-bg{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);font-size:2.4rem;opacity:.08;pointer-events:none}
+    .stat-level-bg{position:absolute;right:-6px;bottom:-6px;width:96px;height:96px;object-fit:contain;opacity:.22;pointer-events:none;transition:opacity .3s;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+    .stat-box:hover .stat-level-bg{opacity:.38}
+    .stat-box .label{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.4rem}
+    .stat-box .value{font-size:1.6rem;font-weight:900;line-height:1;margin-bottom:.2rem}
+    .stat-box .sub{font-size:.75rem;color:var(--muted)}
+    .trend-up{color:#43e97b;font-size:.73rem;margin-top:.2rem}
+
+    /* GRID LAYOUTS */
+    .grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+    .grid-1-1{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:1.5rem}
+    @media(max-width:1050px){.grid-2-1,.grid-1-1,.grid-3{grid-template-columns:1fr}}
+
+    /* TABS */
+    .tabs{display:flex;gap:.4rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+    .tab-btn{padding:.6rem 1.1rem;border-radius:10px 10px 0 0;font-size:.83rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .2s;position:relative;bottom:-1px;border:1px solid transparent;border-bottom:none}
+    .tab-btn.active{background:var(--bg2);color:#60a5fa;border-color:var(--border);border-bottom-color:var(--bg2)}
+    .tab-btn:hover:not(.active){color:var(--text)}
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+
+    /* CHART WRAP */
+    .chart-wrap{position:relative}
+    canvas.chart{width:100%;display:block}
+
+    /* TOPIC SCORE TABLE */
+    .topic-table{width:100%;border-collapse:collapse}
+    .topic-table th{font-size:.7rem;color:var(--muted);font-weight:600;text-align:center;padding:.55rem .5rem;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+    .topic-table th:first-child{text-align:left}
+    .topic-table td{padding:.6rem .5rem;border-bottom:1px solid rgba(255,255,255,0.04);font-size:.82rem;text-align:center;vertical-align:middle}
+    .topic-table td:first-child{text-align:left}
+    .topic-table tr:hover td{background:rgba(37,99,235,0.04)}
+    .topic-table tr:last-child td{border-bottom:none}
+    .criterion-cell{font-weight:700}
+    .c-mo{color:#60a5fa}
+    .c-ko{color:#60a5fa}
+    .c-fa{color:#43e97b}
+    .c-re{color:#fb923c}
+    .total-cell{font-weight:900;font-size:.9rem}
+    .topic-name-cell{font-weight:600;max-width:180px}
+    .topic-num{display:inline-flex;width:22px;height:22px;border-radius:6px;background:rgba(37,99,235,0.12);align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#60a5fa;margin-right:.4rem;flex-shrink:0}
+    .status-badge{font-size:.65rem;font-weight:700;padding:.12rem .4rem;border-radius:6px}
+    .s-done{background:rgba(67,233,123,0.12);color:#43e97b}
+    .s-prog{background:rgba(37,99,235,0.12);color:#60a5fa}
+    .s-lock{background:rgba(255,255,255,0.05);color:var(--muted)}
+
+    /* MODULE PROGRESS */
+    .module-progress{display:flex;flex-direction:column;gap:1.2rem}
+    .module-block{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.2rem}
+    .module-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+    .module-name{font-size:.92rem;font-weight:700}
+    .module-pct{font-size:.85rem;font-weight:700;color:#60a5fa}
+    .module-bar{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;margin-bottom:.5rem}
+    .module-bar-fill{height:100%;border-radius:4px}
+    .module-meta{font-size:.75rem;color:var(--muted);display:flex;gap:1rem}
+
+    /* CRITERION TREND TABLE */
+    .crit-trend-table{width:100%;border-collapse:collapse}
+    .crit-trend-table th{font-size:.72rem;color:var(--muted);font-weight:600;padding:.5rem .7rem;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px}
+    .crit-trend-table td{padding:.6rem .7rem;border-bottom:1px solid rgba(255,255,255,0.04);font-size:.83rem}
+    .crit-trend-table tr:last-child td{border-bottom:none}
+    .bar-inline{display:flex;align-items:center;gap:.5rem}
+    .bi-bar{flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+    .bi-fill{height:100%;border-radius:3px}
+    .bi-val{font-size:.78rem;font-weight:700;white-space:nowrap;min-width:40px}
+
+    /* WEEK HEATMAP */
+    .heatmap-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+    .hm-cell{aspect-ratio:1;border-radius:3px;cursor:pointer;transition:transform .1s}
+    .hm-cell:hover{transform:scale(1.3)}
+    .hm-0{background:rgba(255,255,255,0.05)}
+    .hm-1{background:rgba(37,99,235,0.2)}
+    .hm-2{background:rgba(37,99,235,0.4)}
+    .hm-3{background:rgba(37,99,235,0.65)}
+    .hm-4{background:rgba(37,99,235,0.9)}
+    .hm-labels{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-bottom:4px}
+    .hm-label{font-size:.6rem;color:var(--muted);text-align:center}
+
+    /* PREDICTION CARD */
+    .prediction-card{background:linear-gradient(135deg,rgba(37,99,235,0.12),rgba(45,212,191,0.06));border:1px solid rgba(37,99,235,0.3);border-radius:18px;padding:1.5rem}
+    .pred-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+    .pred-icon{width:42px;height:42px;border-radius:12px;background:rgba(37,99,235,0.2);display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+    .pred-title{font-size:.95rem;font-weight:700}
+    .pred-sub{font-size:.75rem;color:var(--muted)}
+    .pred-items{display:flex;flex-direction:column;gap:.7rem}
+    .pred-item{display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;background:rgba(255,255,255,0.03);border-radius:10px;font-size:.83rem}
+    .pred-label{color:var(--muted)}
+    .pred-val{font-weight:700}
+
+    /* AI INSIGHT */
+    .ai-insight{background:rgba(37,99,235,0.06);border:1px solid rgba(37,99,235,0.18);border-radius:14px;padding:1rem 1.2rem;margin-bottom:.8rem;display:flex;gap:.8rem}
+    .ai-icon{font-size:1.2rem;flex-shrink:0;margin-top:.1rem}
+    .ai-text{font-size:.83rem;line-height:1.6;color:var(--muted)}
+    .ai-text strong{color:var(--text)}
+
+    /* LEVEL TIMELINE */
+    .level-timeline{display:flex;flex-direction:column;gap:0}
+    .lt-item{display:flex;gap:1rem;position:relative;padding-bottom:1.2rem}
+    .lt-item:last-child{padding-bottom:0}
+    .lt-left{display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;width:36px}
+    .lt-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--bg);flex-shrink:0;z-index:1}
+    .lt-dot.done{background:var(--accent);border-color:var(--accent)}
+    .lt-dot.current{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 10px rgba(45,212,191,0.5)}
+    .lt-dot.future{border-color:rgba(255,255,255,0.15)}
+    .lt-line{flex:1;width:2px;background:rgba(37,99,235,0.2);margin:0 auto}
+    .lt-content{flex:1;padding-bottom:1rem}
+    .lt-item:last-child .lt-content{padding-bottom:0}
+    .lt-level{font-size:.9rem;font-weight:700}
+    .lt-range{font-size:.75rem;color:var(--muted);margin-bottom:.3rem}
+    .lt-status{font-size:.72rem;font-weight:700;padding:.12rem .45rem;border-radius:6px;display:inline-block}
+    .st-done{background:rgba(67,233,123,0.12);color:#43e97b}
+    .st-curr{background:rgba(45,212,191,0.12);color:#2dd4bf}
+    .st-fut{background:rgba(255,255,255,0.05);color:var(--muted)}
+  </style>
+</head>
+<body>
+<div id="page-bg" style="position:fixed;inset:0;background:url('/static/frontend/img/trajectory.png') center/cover no-repeat;opacity:.38;z-index:0;pointer-events:none;"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <a href="index.html"><i class="ra ra-crossed-swords" style="margin-right:.35rem"></i>Coders War</a>
+    <div class="sub">Algoritmik tillar va dasturlash</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">O'quv</div>
+    <a class="nav-item" href="dashboard.html"><span class="icon"><i class="ra ra-compass"></i></span> Dashboard</a>
+    <a class="nav-item" href="mainquest.html"><span class="icon"><i class="ra ra-book"></i></span> Darslar</a>
+    <a class="nav-item" href="sidequest.html"><span class="icon"><i class="ra ra-anvil"></i></span> Amaliyot</a>
+    <a class="nav-item active" href="trajectory.html"><span class="icon"><i class="ra ra-level-three-advanced"></i></span> Trayektoriya</a>
+    <a class="nav-item" href="peer-review.html"><span class="icon"><i class="ra ra-scroll-unfurled"></i></span> Peer Review</a>
+    <a class="nav-item" href="messages.html"><span class="icon"><i class="ra ra-envelope"></i></span> Xabarlar <span class="badge" id="msgBadge" style="display:none">0</span></a>
+    <div class="nav-section">Jamoa</div>
+    <a class="nav-item" href="clan.html"><span class="icon"><i class="ra ra-castle-emblem"></i></span> Mening Klanim</a>
+    <a class="nav-item" href="clan-leaderboard.html"><span class="icon"><i class="ra ra-trophy"></i></span> Klanlar Reytingi</a>
+    <a class="nav-item" href="duel.html"><span class="icon"><i class="ra ra-crossed-swords"></i></span> Duel</a>
+    <a class="nav-item" href="leaderboard.html"><span class="icon"><i class="ra ra-player"></i></span> Talabalar Reytingi</a>
+    <div class="nav-section">Shaxsiy</div>
+    <a class="nav-item" href="profile.html"><span class="icon"><i class="ra ra-knight-helmet"></i></span> Profil</a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="avatar" data-user-init>?</div>
+      <div class="info">
+        <div class="name" data-user-name>...</div>
+        <div class="role" data-user-role>Student</div>
+      </div>
+      <button class="logout-btn" onclick="Auth.logout()" title="Chiqish"><i class="ra ra-cancel" style="font-size:.85rem"></i></button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2><i class="ra ra-level-three-advanced"></i> O'quv Trayektoriyasi</h2>
+      <div class="breadcrumb">O'quv • To'liq tahlil va prognoz</div>
+    </div>
+    <div class="topbar-right">
+      <select style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:.45rem .8rem;font-size:.83rem;outline:none;cursor:pointer">
+        <option>Semestr 1 (2025-fevral, 15 hafta)</option>
+        <option>Semestr 2 (2025)</option>
+      </select>
+      <button class="btn btn-outline"><i class="ra ra-scroll"></i> Export PDF</button>
+      <button class="btn btn-primary"><i class="ra ra-crystal-ball"></i> AI Tahlil</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-box" ><i class="ra ra-gem stat-bg" aria-hidden="true"></i>
+        <div class="label">Rating Score</div>
+        <div class="value" id="stRating" style="color:#60a5fa">—</div>
+        <div class="sub">/ 4500 maksimal</div>
+        <div class="trend-up" id="stRatingNext">— ball keyingisiga</div>
+      </div>
+      <div class="stat-box" ><i class="ra ra-compass stat-bg" aria-hidden="true"></i>
+        <div class="label">Academic Score</div>
+        <div class="value" id="stAcademic" style="color:#43e97b">—</div>
+        <div class="sub">O'rtacha ball</div>
+        <div class="trend-up">Mavzular o'rtachasi</div>
+      </div>
+      <div class="stat-box" ><i class="ra ra-book stat-bg" aria-hidden="true"></i>
+        <div class="label">Tugatilgan mavzular</div>
+        <div class="value" id="stTopics" style="color:#ffd700">— / 45</div>
+        <div class="sub" id="stTopicsPct">0% bajarildi</div>
+        <div class="trend-up" id="stStreak"><i class="ra ra-fire"></i> — kun streak</div>
+      </div>
+      <div class="stat-box" >
+        <img class="stat-level-bg" id="stLevelIcon" src="" alt="" aria-hidden="true" style="display:none">
+        <div class="label">Joriy daraja</div>
+        <div class="value" id="stLevel" style="color:#2dd4bf">—</div>
+        <div class="sub" id="stLevelRange">—</div>
+        <div class="trend-up" id="stLevelNext">—</div>
+      </div>
+      <div class="stat-box" >
+        <img class="stat-level-bg" id="predLevelIcon" src="" alt="" aria-hidden="true" style="display:none">
+        <div class="label">Prognoz: Yakuniy</div>
+        <div class="value" id="predLevelStat" style="color:#60a5fa">—</div>
+        <div class="sub">Semestr oxirida</div>
+        <div class="trend-up" id="predRatingStat">hisoblanyapti…</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('overview')"><i class="ra ra-compass"></i> Umumiy ko'rinish</button>
+      <button class="tab-btn" onclick="switchTab('topics')"><i class="ra ra-book"></i> Mavzular bo'yicha</button>
+      <button class="tab-btn" onclick="switchTab('criteria')"><i class="ra ra-archery-target"></i> Mezonlar tahlili</button>
+      <button class="tab-btn" onclick="switchTab('activity')"><i class="ra ra-hourglass"></i> Faollik</button>
+      <button class="tab-btn" onclick="switchTab('forecast')"><i class="ra ra-crystal-ball"></i> Prognoz</button>
+    </div>
+
+    <!-- ── TAB: OVERVIEW ── -->
+    <div id="tab-overview" class="tab-content active">
+      <!-- MAIN TRAJECTORY CHART -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header">
+          <span class="card-title"><i class="ra ra-level-three-advanced"></i> Rating Score o'zgarishi (2025-fevraldan 15 hafta)</span>
+          <div style="display:flex;gap:.5rem">
+            <span style="font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.3rem"><span style="width:12px;height:3px;background:#2563eb;display:inline-block;border-radius:2px"></span>Haqiqiy o'sish</span>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="trajectoryChart" class="chart"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <!-- CRITERIA RADAR -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ra ra-radial-balance"></i> 4 Mezon radari (mavzular o'rtachasi)</span></div>
+          <div style="display:flex;align-items:center;gap:1.5rem">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center">
+              <canvas id="radarChart" width="200" height="200"></canvas>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.5rem;min-width:150px">
+              <div style="font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem">
+                <span style="color:#60a5fa">● Motivatsion (Mo)</span><span style="font-weight:700" id="lgMo">—/15</span>
+              </div>
+              <div style="font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem">
+                <span style="color:#60a5fa">● Kognitiv (Ko)</span><span style="font-weight:700" id="lgKo">—/35</span>
+              </div>
+              <div style="font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem">
+                <span style="color:#43e97b">● Faoliyatli (Fa)</span><span style="font-weight:700" id="lgFa">—/30</span>
+              </div>
+              <div style="font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem">
+                <span style="color:#fb923c">● Refleksiv (Re)</span><span style="font-weight:700" id="lgRe">—/20</span>
+              </div>
+              <div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border);font-size:.85rem;font-weight:700;display:flex;justify-content:space-between">
+                <span>Jami o'rtacha:</span><span style="color:#60a5fa" id="lgTotal">—/100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE PROGRESS + LEVEL TIMELINE -->
+        <div>
+          <div class="card" style="margin-bottom:1.5rem">
+            <div class="card-header"><span class="card-title"><i class="ra ra-castle-emblem"></i> Modul taraqqiyoti</span></div>
+            <div class="module-progress" id="moduleProgress"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ra ra-trophy"></i> Daraja yo'li</span></div>
+            <div class="level-timeline" id="levelTimeline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: TOPICS ── -->
+    <div id="tab-topics" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="ra ra-book"></i> Barcha mavzular bo'yicha 4 mezon ballari</span>
+          <div style="display:flex;gap:.5rem">
+            <select id="moduleFilter" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.3rem .6rem;font-size:.8rem;outline:none;cursor:pointer" onchange="renderTopicTable()">
+              <option value="all">Barcha modullar</option>
+              <option value="1">1-Semestr</option>
+              <option value="2">2-Semestr</option>
+              <option value="3">3-Semestr</option>
+            </select>
+            <select id="statusFilter" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.3rem .6rem;font-size:.8rem;outline:none;cursor:pointer" onchange="renderTopicTable()">
+              <option value="all">Barcha holatlar</option>
+              <option value="done">Tugatilgan</option>
+              <option value="progress">Jarayonda</option>
+              <option value="locked">Qulflangan</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="topic-table">
+            <thead>
+              <tr>
+                <th style="min-width:180px">Mavzu</th>
+                <th style="color:#60a5fa">Mo<br><span style="font-weight:400">/15</span></th>
+                <th style="color:#60a5fa">Ko<br><span style="font-weight:400">/35</span></th>
+                <th style="color:#43e97b">Fa<br><span style="font-weight:400">/30</span></th>
+                <th style="color:#fb923c">Re<br><span style="font-weight:400">/20</span></th>
+                <th>Jami<br><span style="font-weight:400">/100</span></th>
+                <th>Holat</th>
+              </tr>
+            </thead>
+            <tbody id="topicTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: CRITERIA ── -->
+    <div id="tab-criteria" class="tab-content">
+      <div class="grid-1-1">
+        <!-- CRITERION BREAKDOWN -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ra ra-archery-target"></i> Mezon bo'yicha o'sish dinamikasi</span></div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="criteriaChart" class="chart"></canvas>
+          </div>
+        </div>
+        <!-- CRITERION STATS TABLE -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ra ra-compass"></i> Mezonlar statistikasi</span></div>
+          <table class="crit-trend-table">
+            <thead><tr><th>Mezon</th><th>O'rtacha</th><th>Progress</th><th>Trend</th></tr></thead>
+            <tbody id="critStatsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WEAK AREAS -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><span class="card-title"><i class="ra ra-broken-shield"></i> Kuchsiz tomonlar va tavsiyalar</span></div>
+        <div id="weakAreas"></div>
+      </div>
+
+      <!-- STRONG AREAS -->
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="ra ra-sword"></i> Kuchli tomonlar</span></div>
+        <div id="strongAreas"></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: ACTIVITY ── -->
+    <div id="tab-activity" class="tab-content">
+      <div class="grid-2-1">
+        <div>
+          <div class="card" style="margin-bottom:1.5rem">
+            <div class="card-header"><span class="card-title"><i class="ra ra-hourglass"></i> 15 haftalik faollik xaritasi</span></div>
+            <div class="hm-labels" id="hmLabels"></div>
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+            <div style="display:flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.72rem;color:var(--muted)">
+              Kam
+              <div style="display:flex;gap:3px">
+                <div style="width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,0.05)"></div>
+                <div style="width:12px;height:12px;border-radius:2px;background:rgba(37,99,235,0.2)"></div>
+                <div style="width:12px;height:12px;border-radius:2px;background:rgba(37,99,235,0.45)"></div>
+                <div style="width:12px;height:12px;border-radius:2px;background:rgba(37,99,235,0.7)"></div>
+                <div style="width:12px;height:12px;border-radius:2px;background:rgba(37,99,235,0.95)"></div>
+              </div>
+              Ko'p
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ra ra-hourglass"></i> 15 haftalik faollik</span></div>
+            <div class="chart-wrap" style="height:150px">
+              <canvas id="weeklyChart" class="chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:1.5rem">
+            <div class="card-header"><span class="card-title"><i class="ra ra-crossed-swords"></i> Faollik statistikasi</span></div>
+            <div style="display:flex;flex-direction:column;gap:.7rem;font-size:.83rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-fire"></i> Joriy streak</span><strong id="actStreak" style="color:#2dd4bf">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-trophy"></i> Rekord streak</span><strong id="actBestStreak" style="color:var(--gold)">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-hourglass"></i> Jami faol kunlar</span><strong style="color:#60a5fa">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-hourglass"></i> O'rtacha kunlik vaqt</span><strong style="color:#43e97b">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-anvil"></i> Yozilgan kodlar</span><strong id="actSubmissions" style="color:#60a5fa">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-crossed-swords"></i> O'tkazilgan duell</span><strong id="actDuels" style="color:#2dd4bf">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:rgba(255,255,255,0.03);border-radius:10px">
+                <span><i class="ra ra-scroll-unfurled"></i> Peer reviewlar</span><strong style="color:#fb923c">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">📅 Haftalik faollik</span></div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem" id="activeTimeGrid">
+              <div style="grid-column:1/-1;text-align:center;padding:1rem;color:var(--muted);font-size:.82rem"><i class="ra ra-hourglass"></i> Yuklanmoqda…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB: FORECAST ── -->
+    <div id="tab-forecast" class="tab-content">
+      <div class="grid-2-1">
+        <div>
+          <div class="card" style="margin-bottom:1.5rem">
+            <div class="card-header"><span class="card-title"><i class="ra ra-crystal-ball"></i> Semestr oxiri prognoozi</span></div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="forecastChart" class="chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ra ra-crystal-ball"></i> AI tahlil va tavsiyalar</span></div>
+            <div id="aiInsights"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prediction-card" style="margin-bottom:1.5rem">
+            <div class="pred-header">
+              <div class="pred-icon">🔮</div>
+              <div>
+                <div class="pred-title">Prognoz natijalari</div>
+                <div class="pred-sub">Hozirgi sur'at asosida</div>
+              </div>
+            </div>
+            <div class="pred-items">
+              <div class="pred-item">
+                <span class="pred-label">Yakuniy Rating Score</span>
+                <span class="pred-val" id="predRating" style="color:#60a5fa">—</span>
+              </div>
+              <div class="pred-item">
+                <span class="pred-label">Yakuniy daraja</span>
+                <span class="pred-val" id="predLevel" style="color:var(--gold)">—</span>
+              </div>
+              <div class="pred-item">
+                <span class="pred-label">Tugatilgan mavzular</span>
+                <span class="pred-val" id="predTopics" style="color:#43e97b">—</span>
+              </div>
+              <div class="pred-item">
+                <span class="pred-label">Yakuniy Academic Score</span>
+                <span class="pred-val" id="predAcademic" style="color:#60a5fa">—</span>
+              </div>
+              <div class="pred-item">
+                <span class="pred-label">Reyting o'rni (prognoz)</span>
+                <span class="pred-val" id="predRank" style="color:#2dd4bf">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ra ra-archery-target"></i> Maqsad scenariylar</span></div>
+            <div style="display:flex;flex-direction:column;gap:.8rem;font-size:.83rem">
+              <div style="padding:.9rem;background:rgba(67,233,123,0.06);border:1px solid rgba(67,233,123,0.15);border-radius:12px">
+                <div style="font-weight:700;color:#43e97b;margin-bottom:.3rem">🚀 Optimistik (hafta +100 ball)</div>
+                <div id="predOptText" style="color:var(--muted)">hisoblanyapti…</div>
+              </div>
+              <div style="padding:.9rem;background:rgba(37,99,235,0.06);border:1px solid rgba(37,99,235,0.2);border-radius:12px">
+                <div style="font-weight:700;color:#60a5fa;margin-bottom:.3rem"><i class="ra ra-compass"></i> Realistik (hozirgi sur'at)</div>
+                <div id="predRealistText" style="color:var(--muted)">hisoblanyapti…</div>
+              </div>
+              <div style="padding:.9rem;background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.15);border-radius:12px">
+                <div style="font-weight:700;color:#2dd4bf;margin-bottom:.3rem"><i class="ra ra-broken-shield"></i> Pessimistik (kamaysa)</div>
+                <div id="predPessText" style="color:var(--muted)">hisoblanyapti…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="/static/frontend/js/config.js?v=3"></script>
+<script src="/static/frontend/js/auth.js?v=3"></script>
+<script src="/static/frontend/js/api.js?v=3"></script>
+<script>
+if (!Auth.requireAuth()) throw 0;
+
+const TRAJ_START = '2025-02-03';
+const TRAJ_WEEKS = 15;
+const semesterOfTopic = n => {
+  const num = Number(n) || 0;
+  if (num >= 1 && num <= 15) return 1;
+  if (num >= 16 && num <= 30) return 2;
+  if (num >= 31 && num <= 45) return 3;
+  return 0;
+};
+
+// ── Haftalik faollik grid (real data from heatmap) ────────────
+function renderActiveTimeGrid(heatmapData) {
+  const g = document.getElementById('activeTimeGrid');
+  if (!g) return;
+  const keys = Object.keys(heatmapData || {});
+  if (!keys.length) {
+    g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:1rem;color:var(--muted);font-size:.82rem">Hali faollik ma\'lumoti yo\'q</div>';
+    return;
+  }
+  const DAY_NAMES = ['Yak','Du','Se','Ch','Pa','Ju','Sh'];
+  const DAY_EMOJI = ['🌟','💪','⚡','🔥','🎯','🚀','🌙'];
+  const counts = new Array(7).fill(0);
+  keys.forEach(dateStr => {
+    const dow = new Date(dateStr).getDay(); // 0=Sunday
+    counts[dow] += heatmapData[dateStr] || 0;
+  });
+  const maxC = Math.max(1, ...counts);
+  g.innerHTML = counts.map((c, i) => {
+    const pct = Math.round(c / maxC * 100);
+    const isTop = c === Math.max(...counts) && c > 0;
+    return `<div style="background:rgba(255,255,255,0.03);border-radius:10px;padding:.5rem .3rem;text-align:center${isTop ? ';border:1px solid rgba(37,99,235,0.3)' : ''}">
+      <div style="font-size:1rem;margin-bottom:.15rem">${DAY_EMOJI[i]}</div>
+      <div style="font-size:.65rem;font-weight:700">${DAY_NAMES[i]}</div>
+      <div style="height:36px;display:flex;align-items:flex-end;justify-content:center;margin:.3rem 0">
+        <div style="width:16px;background:${isTop ? 'linear-gradient(0deg,#ffd700,#ff8c00)' : 'linear-gradient(0deg,#2563eb,#60a5fa)'};border-radius:3px 3px 0 0;height:${Math.max(4,pct)}%"></div>
+      </div>
+      <div style="font-size:.65rem;color:${isTop ? '#ffd700' : '#60a5fa'};font-weight:700">${c}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Level metadata ─────────────────────────────────────────────
+const LV_META = {
+  recruit: {icon:'<img src="/static/frontend/img/rank-recruit.png" style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Recruit',   range:'0–300',    next:300},
+  warden:  {icon:'<img src="/static/frontend/img/rank-warden.png"  style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Warden',    range:'301–750',   next:750},
+  knight:  {icon:'<img src="/static/frontend/img/rank-knight.png"  style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Knight',    range:'751–1300',  next:1300},
+  hero:    {icon:'<img src="/static/frontend/img/rank-hero.png"    style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Hero',      range:'1301–1900', next:1900},
+  legend:  {icon:'<img src="/static/frontend/img/rank-legend.png"  style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Legend',    range:'1901–2600', next:2600},
+  lord:    {icon:'<img src="/static/frontend/img/rank-lord.png"    style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Lord',      range:'2601–3350', next:3350},
+  deity:   {icon:'<img src="/static/frontend/img/rank-deity.png"   style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Imperator', range:'3351–4050', next:4050},
+  titan:   {icon:'<img src="/static/frontend/img/rank-titan.png"   style="width:20px;height:20px;object-fit:contain;vertical-align:middle">', name:'Titan',     range:'4051–4500', next:4500},
+};
+
+async function initTraj() {
+  Auth.fillUserUI();
+  try {
+    const [me, scoresRaw, streakData] = await Promise.all([
+      api.me(),
+      api.scores(),
+      api.streak({ start: TRAJ_START, weeks: TRAJ_WEEKS }).catch(() => ({})),
+    ]);
+    const scores = api.list(scoresRaw);
+    const sp = me.student_profile || {};
+    const rating   = sp.rating_score || 0;
+    const academic = sp.academic_score ? Math.round(sp.academic_score * 10) / 10 : '—';
+    const completed = scores.filter(s => s.is_completed).length;
+    const streak   = sp.current_streak || 0;
+    const lvKey    = sp.level || 'recruit';
+    const lv       = LV_META[lvKey] || LV_META.recruit;
+    const toNext   = lv.next - rating;
+
+    document.getElementById('stRating').textContent      = rating;
+    document.getElementById('stRatingNext').textContent  = toNext > 0 ? `${toNext} ball keyingisiga` : 'Maksimal darajaga yaqin!';
+    document.getElementById('stAcademic').textContent    = academic;
+    document.getElementById('stTopics').textContent      = `${completed} / 45`;
+    document.getElementById('stTopicsPct').textContent   = Math.round(completed / 45 * 100) + '% bajarildi';
+    document.getElementById('stStreak').textContent      = `🔥 ${streak} kun streak`;
+    document.getElementById('stLevel').innerHTML         = `${lv.icon} ${lv.name}`;
+    document.getElementById('stLevelRange').textContent  = lv.range + ' oralig\'i';
+    document.getElementById('stLevelNext').textContent   = toNext > 0 ? `${toNext} ball keyingisiga` : '🎉 Maksimal!';
+    const _lvIconEl = document.getElementById('stLevelIcon');
+    if (_lvIconEl) { _lvIconEl.src = `/static/frontend/img/rank-${lvKey}.png`; _lvIconEl.style.display = ''; }
+
+    // ── Activity tab stats (from API) ──────────────────────────
+    const elId = id => document.getElementById(id);
+    if(elId('actStreak'))      elId('actStreak').textContent      = streak > 0 ? `${streak} kun` : '— kun';
+    if(elId('actBestStreak'))  elId('actBestStreak').textContent  = sp.max_streak ? `${sp.max_streak} kun` : '—';
+    if(elId('actDuels'))       elId('actDuels').textContent       = sp.duels_played != null ? `${sp.duels_played} ta` : '—';
+    if(elId('actSubmissions')) {
+      try {
+        const subs = await api.get('/courses/submissions/?page_size=1');
+        const total = subs?.count ?? subs?.length ?? '—';
+        elId('actSubmissions').textContent = total !== '—' ? `${total} ta` : '—';
+      } catch { /* no count available */ }
+    }
+
+    // ── Prediction card + trajectory/forecast charts ──────────
+    const LEVEL_ORDER_P=['recruit','warden','knight','hero','legend','lord','deity','titan'];
+    const LV_THRESH_P={recruit:0,warden:301,knight:751,hero:1301,legend:1901,lord:2601,deity:3351,titan:4051};
+    const getLvKey = v => { let k='recruit'; for(const[key,min] of Object.entries(LV_THRESH_P)){if(v>=min)k=key;} return k; };
+    const weeklyRate = completed > 0 ? Math.round(rating / completed * 3) : 60;
+    const weeksLeft  = Math.max(2, 45 - completed);
+    const predLow    = Math.min(4500, rating + Math.round(weeklyRate * weeksLeft * 0.55));
+    const predHigh   = Math.min(4500, rating + Math.round(weeklyRate * weeksLeft * 0.80));
+    const predMid    = Math.round((predLow + predHigh) / 2);
+    const predLvKey  = getLvKey(predMid);
+    const predLvMeta = LV_META[predLvKey] || LV_META.recruit;
+    const predTopicsLow  = Math.min(45, completed + Math.round((45-completed)*0.55));
+    const predTopicsHigh = Math.min(45, completed + Math.round((45-completed)*0.80));
+    const curAcadRaw = Number(sp.academic_score);
+    const curAcad = Number.isFinite(curAcadRaw) ? Math.round(curAcadRaw*10)/10 : 0;
+    const pe = id => document.getElementById(id);
+    if(pe('predRating'))     pe('predRating').textContent     = `${predLow}–${predHigh}`;
+    if(pe('predLevel'))      pe('predLevel').innerHTML        = `${predLvMeta.icon} ${predLvMeta.name}`;
+    if(pe('predTopics'))     pe('predTopics').textContent     = `${predTopicsLow}–${predTopicsHigh} / 45`;
+    if(pe('predAcademic'))   pe('predAcademic').textContent   = curAcad > 0 ? `${Math.min(100,Math.round(curAcad*1.04))}–${Math.min(100,Math.round(curAcad*1.10))}` : '—';
+    if(pe('predLevelStat'))  pe('predLevelStat').innerHTML    = `${predLvMeta.icon} ${predLvMeta.name}`;
+    if(pe('predRatingStat')) pe('predRatingStat').textContent = `${predLow}–${predHigh} prognoz`;
+    const _predLvIconEl = pe('predLevelIcon');
+    if (_predLvIconEl) { _predLvIconEl.src = `/static/frontend/img/rank-${predLvKey}.png`; _predLvIconEl.style.display = ''; }
+    const optVal  = Math.min(4500, rating + Math.round(weeklyRate * weeksLeft * 1.2));
+    const pessVal = rating + Math.round(weeklyRate * weeksLeft * 0.3);
+    if(pe('predOptText'))    pe('predOptText').innerHTML    = `Yakuniy: ${optVal}+ ball → <strong>${LV_META[getLvKey(optVal)]?.name||''}</strong> darajasiga yetish`;
+    if(pe('predRealistText'))pe('predRealistText').innerHTML = `Yakuniy: ${predLow}–${predHigh} → <strong>${predLvMeta.name}</strong> darajasi`;
+    if(pe('predPessText'))   pe('predPessText').innerHTML   = `Yakuniy: ${pessVal}–${Math.round(pessVal*1.1)} → <strong>${LV_META[getLvKey(pessVal)]?.name||''}</strong> da qolish`;
+    drawTrajectoryChart(scores, TRAJ_START, TRAJ_WEEKS, rating);
+    drawForecastChart(rating);
+    drawHeatmap(streakData?.activity_heatmap || {}, TRAJ_START, TRAJ_WEEKS);
+    drawWeeklyChart(streakData?.activity_heatmap || {}, TRAJ_START, TRAJ_WEEKS);
+    renderActiveTimeGrid(streakData?.activity_heatmap || {});
+
+    // Update topic table data if available
+    if (scores.length) {
+      const sortedScores = [...scores].sort((a,b)=>(a.topic_number||a.topic||0)-(b.topic_number||b.topic||0));
+      // Rebuild topics array from real API data for renderTopicTable()
+      topics.length = 0;
+      sortedScores.forEach((s, i) => {
+        topics.push({
+          num: s.topic_number || (i+1),
+          name: s.topic_title || s.topic_name || `Mavzu ${i+1}`,
+          module: semesterOfTopic(s.topic_number || (i+1)),
+          status: s.is_completed ? 'done' : (s.total_score > 0 ? 'progress' : 'locked'),
+          Mo: s.mo_score||0, Ko: s.ko_score||0, Fa: s.fa_score||0, Re: s.re_score||0,
+        });
+      });
+      renderTopicTable();
+
+      // ── Module progress (real data) ───────────────────────────
+      const modStats = [1,2,3].map(m => {
+        const semScores = scores.filter(s => semesterOfTopic(s.topic_number) === m);
+        return {
+          done: semScores.filter(s=>s.is_completed).length,
+          points: semScores.reduce((sum, s) => sum + (Number(s.total_score) || 0), 0),
+        };
+      });
+      const mpEl2 = document.getElementById('moduleProgress');
+      if (mpEl2) {
+        const modColors = ['#43e97b','#2563eb','#2dd4bf'];
+        const modNames  = ['📗 1-Semestr — C# Asoslari','📘 2-Semestr — O\'rta daraja','📕 3-Semestr — Ilg\'or'];
+        mpEl2.innerHTML = modStats.map((stat,i) => {
+          const done = stat.done;
+          const pct = Math.round(done/15*100);
+          return `<div class="module-block">
+            <div class="module-header"><span class="module-name">${modNames[i]}</span><span class="module-pct">${pct}%</span></div>
+            <div class="module-bar"><div class="module-bar-fill" style="width:${pct}%;background:${modColors[i]}"></div></div>
+            <div class="module-meta"><span>${done}/15 mavzu</span><span>${stat.points} ball to'plangan</span></div>
+          </div>`;
+        }).join('');
+      }
+
+      // ── Level timeline (real current level) ───────────────────
+      const LEVEL_ORDER2 = ['recruit','warden','knight','hero','legend','lord','deity','titan'];
+      const LEVEL_NAMES2 = {recruit:'Recruit',warden:'Warden',knight:'Knight',hero:'Hero',legend:'Legend',lord:'Lord',deity:'Imperator',titan:'Titan'};
+      const LEVEL_RANGES2 = {recruit:'0–300',warden:'301–750',knight:'751–1300',hero:'1301–1900',legend:'1901–2600',lord:'2601–3350',deity:'3351–4050',titan:'4051–4500'};
+      const curIdx = LEVEL_ORDER2.indexOf(lvKey);
+      const ltEl2 = document.getElementById('levelTimeline');
+      if (ltEl2) {
+        ltEl2.innerHTML = LEVEL_ORDER2.map((key,i) => {
+          const st = i<curIdx?'done':i===curIdx?'current':'future';
+          return `<div class="lt-item">
+            <div class="lt-left">
+              <div class="lt-dot ${st}"></div>
+              ${i<LEVEL_ORDER2.length-1?'<div class="lt-line"></div>':''}
+            </div>
+            <div class="lt-content">
+              <div class="lt-level"><img src="/static/frontend/img/rank-${key}.png" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:4px">${LEVEL_NAMES2[key]}</div>
+              <div class="lt-range">${LEVEL_RANGES2[key]} ball</div>
+              <span class="lt-status ${st==='done'?'st-done':st==='current'?'st-curr':'st-fut'}">${st==='done'?'✓ Tugallandi':st==='current'?'● Hozir siz bunda':'◯ Kelajak'}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // ── Criteria stats (real averages) ────────────────────────
+      const activeScores = scores.filter(s=>s.total_score>0);
+      if (activeScores.length) {
+        const cAvg = k => activeScores.reduce((a,s)=>a+(s[k]||0),0)/activeScores.length;
+        // Draw charts with real averaged data
+        const moA=Math.round(cAvg('mo_score')*10)/10;
+        const koA=Math.round(cAvg('ko_score')*10)/10;
+        const faA=Math.round((cAvg('fa_score')+cAvg('fa_project_score'))*10)/10;
+        const reA=Math.round((cAvg('re_score')+cAvg('re_peer_score'))*10)/10;
+        drawRadarChart(
+          Math.round(Math.min(1,moA/15)*100),
+          Math.round(Math.min(1,koA/35)*100),
+          Math.round(Math.min(1,faA/30)*100),
+          Math.round(Math.min(1,reA/20)*100)
+        );
+        // Update radar legend labels
+        const lg=id=>document.getElementById(id);
+        if(lg('lgMo')) lg('lgMo').textContent=`${moA}/15`;
+        if(lg('lgKo')) lg('lgKo').textContent=`${koA}/35`;
+        if(lg('lgFa')) lg('lgFa').textContent=`${faA}/30`;
+        if(lg('lgRe')) lg('lgRe').textContent=`${reA}/20`;
+        if(lg('lgTotal')) lg('lgTotal').textContent=`${Math.round((moA+koA+faA+reA)*10)/10}/100`;
+        drawCriteriaChart([moA, koA, faA, reA]);
+        const realCrit = [
+          {name:'Motivatsion (Mo)',max:15,avg:moA,color:'#60a5fa'},
+          {name:'Kognitiv (Ko)',   max:35,avg:koA,color:'#60a5fa'},
+          {name:'Faoliyatli (Fa)',max:30,avg:faA,color:'#43e97b'},
+          {name:'Refleksiv (Re)',  max:20,avg:reA,color:'#fb923c'},
+        ];
+        const csBody2 = document.getElementById('critStatsBody');
+        if (csBody2) {
+          csBody2.innerHTML = realCrit.map(c => {
+            const avg = Math.round(c.avg*10)/10;
+            const pct = Math.round(Math.min(avg/c.max,1)*100);
+            return `<tr>
+              <td style="font-weight:600;color:${c.color}">${c.name}</td>
+              <td style="font-weight:700">${avg}/${c.max}</td>
+              <td><div class="bar-inline"><div class="bi-bar"><div class="bi-fill" style="width:${pct}%;background:${c.color}"></div></div><span class="bi-val" style="color:${c.color}">${pct}%</span></div></td>
+              <td style="font-size:.78rem;font-weight:600;color:var(--muted)">—</td>
+            </tr>`;
+          }).join('');
+        }
+
+        // ── Weak / Strong areas (real) ───────────────────────────
+        const ADVICE2 = {
+          'Motivatsion (Mo)': {weak:"O'qituvchi tomonidan beriladigan motivatsion ballarni oshirish uchun faoliyatni oshiring.", strong:"Motivatsion ballarda kuchli ko'rsatkich. O'qituvchi e'tiborini jalb etdingiz!"},
+          'Kognitiv (Ko)':    {weak:"Barcha 3 darajadagi testlarni to'liq topshiring — nazariy bilimni mustahkamlang.",          strong:"Kognitiv o'zlashtirishda yaxshi natija. Nazariy bilim kuchli."},
+          'Faoliyatli (Fa)':  {weak:"Kod topshiriqlarini to'liq bajaring va loyiha ishlarini o'qituvchiga topshiring.",          strong:"Amaliyot topshiriqlarida kuchli ko'rsatkich. Kod yozishda ustunlik bor."},
+          'Refleksiv (Re)':   {weak:"Har bir mavzudan so'ng reflection journal yozing va peer-review'ni bajaring.",              strong:"Refleksiv baholovchi mezonda yuqori natija. Tahlil qilish kuchli."},
+        };
+        const critPcts = realCrit.map(c=>({...c, pct:Math.min(c.avg/c.max,1)*100}));
+        const waEl2=document.getElementById('weakAreas');
+        const saEl2=document.getElementById('strongAreas');
+        if (waEl2) {
+          waEl2.innerHTML=[...critPcts].sort((a,b)=>a.pct-b.pct).slice(0,2).map(c=>{
+            const avg=Math.round(c.avg*10)/10;
+            return `<div class="ai-insight"><span class="ai-icon">⚠️</span>
+              <div class="ai-text"><strong>${c.name} past (${avg}/${c.max} — ${Math.round(c.pct)}%)</strong><br>${ADVICE2[c.name]?.weak||''}</div></div>`;
+          }).join('');
+        }
+        if (saEl2) {
+          saEl2.innerHTML=[...critPcts].sort((a,b)=>b.pct-a.pct).slice(0,2).map(c=>{
+            const avg=Math.round(c.avg*10)/10;
+            return `<div class="ai-insight" style="background:rgba(67,233,123,0.05);border-color:rgba(67,233,123,0.15)"><span class="ai-icon">💪</span>
+              <div class="ai-text"><strong>${c.name} yuqori (${avg}/${c.max} — ${Math.round(c.pct)}%)</strong><br>${ADVICE2[c.name]?.strong||''}</div></div>`;
+          }).join('');
+        }
+
+        // ── AI Insights (real) ───────────────────────────────────
+        const aiEl2 = document.getElementById('aiInsights');
+        const completedC = scores.filter(s=>s.is_completed).length;
+        const weakestC = [...critPcts].sort((a,b)=>a.pct-b.pct)[0];
+        const nextLvlName = LEVEL_ORDER2[Math.min(curIdx+1,7)];
+        if (aiEl2) {
+          aiEl2.innerHTML = [
+            {icon:'🎯', text:`<strong>Asosiy tavsiya:</strong> ${weakestC.name} (${Math.round(weakestC.pct)}%) — shu mezonga e'tibor qaratish reyting o'sishini tezlashtiradi.`},
+            {icon:'📚', text:`<strong>Mavzular:</strong> ${completedC}/45 yakunlandi, ${45-completedC} ta qoldi. Haftasiga 3+ mavzu sur'atini saqlang.`},
+            {icon:'💡', text:`<strong>Refleksiv mezon:</strong> Har bir mavzudan so'ng chuqur reflection journal yozing va peer-review'ni bajaring.`},
+            {icon:'📈', text:`<strong>Navbatdagi daraja:</strong> ${LV_META[nextLvlName]?.name||'Titan'} uchun ${Math.max(0,(LV_META[nextLvlName]?.next||4500)-rating)} ball kerak.`},
+          ].map(a=>`<div class="ai-insight"><span class="ai-icon">${a.icon}</span><div class="ai-text">${a.text}</div></div>`).join('');
+        }
+      }
+    }
+  } catch(e) { console.warn('Trajectory init error:', e); }
+}
+
+// ── DATA ─────────────────────────────────────────────────────
+// Empty initially — filled by initTraj() from API (api.scores())
+const topics = [];
+
+// ── MODULE PROGRESS — filled by initTraj() from API ───────────
+const mpEl=document.getElementById('moduleProgress');
+if(mpEl) mpEl.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--muted);font-size:.83rem"><i class="ra ra-hourglass"></i> Yuklanmoqda…</div>';
+
+// ── LEVEL TIMELINE — filled by initTraj() from API ────────────
+const ltEl=document.getElementById('levelTimeline');
+if(ltEl) ltEl.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--muted);font-size:.83rem"><i class="ra ra-hourglass"></i> Yuklanmoqda…</div>';
+
+// ── TOPIC TABLE ───────────────────────────────────────────────
+function renderTopicTable(){
+  const modF=document.getElementById('moduleFilter').value;
+  const stF=document.getElementById('statusFilter').value;
+  const body=document.getElementById('topicTableBody');
+  body.innerHTML='';
+  topics.filter(t=>{
+    if(modF!=='all'&&t.module!=modF)return false;
+    if(stF!=='all'&&t.status!==stF)return false;
+    return true;
+  }).forEach(t=>{
+    const total=t.Mo+t.Ko+t.Fa+t.Re;
+    const isDone=t.status==='done',isProg=t.status==='progress';
+    const stBadge=isDone?'<span class="status-badge s-done">Tugatildi</span>':isProg?'<span class="status-badge s-prog">Jarayonda</span>':'<span class="status-badge s-lock"><i class="ra ra-key"></i> Qulflangan</span>';
+    const col=isDone||isProg?'':'style="opacity:.35"';
+    body.innerHTML+=`<tr ${col}>
+      <td class="topic-name-cell"><span class="topic-num">${t.num}</span>${t.name}</td>
+      <td class="criterion-cell c-mo">${t.Mo||'—'}</td>
+      <td class="criterion-cell c-ko">${t.Ko||'—'}</td>
+      <td class="criterion-cell c-fa">${t.Fa||'—'}</td>
+      <td class="criterion-cell c-re">${t.Re||'—'}</td>
+      <td class="total-cell" style="color:${total>=80?'#43e97b':total>=60?'#ffd700':total>0?'#2dd4bf':'var(--muted)'}">${total||'—'}</td>
+      <td>${stBadge}</td>
+    </tr>`;
+  });
+}
+renderTopicTable();
+
+// ── CRITERIA STATS — filled by initTraj() from API ────────────
+const csBody=document.getElementById('critStatsBody');
+if(csBody) csBody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--muted);font-size:.83rem"><i class="ra ra-hourglass"></i> Yuklanmoqda…</td></tr>';
+
+// WEAK / STRONG / AI — filled by initTraj() from API
+const waEl=document.getElementById('weakAreas');
+const saEl=document.getElementById('strongAreas');
+const aiEl=document.getElementById('aiInsights');
+const _loading='<div style="text-align:center;padding:1.5rem;color:var(--muted);font-size:.83rem"><i class="ra ra-hourglass"></i> Yuklanmoqda…</div>';
+if(waEl) waEl.innerHTML=_loading;
+if(saEl) saEl.innerHTML=_loading;
+if(aiEl) aiEl.innerHTML=_loading;
+
+// ── HEATMAP (real data from api.streak — called inside initTraj) ─
+function drawHeatmap(heatmapData, startDate = TRAJ_START, weeks = TRAJ_WEEKS) {
+  const UZ_MONTHS=['Yan','Fev','Mar','Apr','May','Iyu','Iyu','Avg','Sen','Okt','Noy','Dek'];
+  const hmL=document.getElementById('hmLabels');
+  const hmG=document.getElementById('heatmapGrid');
+  if(!hmL||!hmG) return;
+  const start=new Date(`${startDate}T00:00:00`);
+  const totalDays=weeks*7;
+  const days=Array.from({length:totalDays},(_,i)=>{
+    const d=new Date(start); d.setDate(start.getDate()+i); return d;
+  });
+  hmL.innerHTML='';
+  hmL.style.gridTemplateColumns=`repeat(${weeks},1fr)`;
+  hmG.style.gridTemplateColumns=`repeat(${weeks},1fr)`;
+  for(let col=0;col<weeks;col++){
+    const d=days[col*7];
+    hmL.innerHTML+=`<div class="hm-label">H${col+1}<br>${UZ_MONTHS[d.getMonth()]}</div>`;
+  }
+  const counts=days.map(d=>heatmapData?.[d.toISOString().slice(0,10)]||0);
+  const maxC=Math.max(1,...counts);
+  hmG.innerHTML='';
+  days.forEach((d,i)=>{
+    const key=d.toISOString().slice(0,10);
+    const c=counts[i];
+    const lv=c===0?0:Math.max(1,Math.ceil(c/maxC*4));
+    hmG.innerHTML+=`<div class="hm-cell hm-${lv}" title="${key}: ${c} ta faollik"></div>`;
+  });
+}
+
+// ── CANVAS CHARTS ─────────────────────────────────────────────
+// 1. Trajectory chart
+function drawTrajectoryChart(scores = [], startDate = TRAJ_START, weeks = TRAJ_WEEKS, currentRating = 0) {
+  const c=document.getElementById('trajectoryChart');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth/devicePixelRatio,H=c.offsetHeight/devicePixelRatio;
+  const start=new Date(`${startDate}T00:00:00`);
+  const weekTotals=new Array(weeks).fill(0);
+  scores.forEach(s=>{
+    if(!s.completed_at) return;
+    const d=new Date(s.completed_at);
+    const idx=Math.floor((d-start)/(1000*60*60*24*7));
+    if(idx>=0 && idx<weeks) weekTotals[idx]+=s.total_score||0;
+  });
+  const actualData=[];
+  let running=0;
+  for(let i=0;i<weeks;i++){
+    running+=weekTotals[i];
+    actualData.push(running);
+  }
+  if(!actualData.some(Boolean) && currentRating){
+    for(let i=0;i<weeks;i++) actualData[i]=Math.round(currentRating*((i+1)/weeks));
+  }
+  const labels=Array.from({length:weeks},(_,i)=>`H${i+1}`);
+  const pad={l:50,r:20,t:20,b:30};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const rawMax=Math.max(1,...actualData,currentRating||0);
+  const max=Math.max(1800,Math.ceil(rawMax/500)*500),min=0;
+  // level lines
+  const lvls=[{y:300,lbl:'Warden',c:'rgba(100,200,100,0.25)'},{y:750,lbl:'Knight',c:'rgba(100,150,255,0.25)'},{y:1300,lbl:'Hero',c:'rgba(255,200,100,0.25)'}];
+  lvls.forEach(lv=>{
+    if(lv.y>max)return;
+    const yp=pad.t+iH*(1-(lv.y-min)/(max-min));
+    ctx.strokeStyle=lv.c;ctx.lineWidth=1;ctx.setLineDash([5,5]);
+    ctx.beginPath();ctx.moveTo(pad.l,yp);ctx.lineTo(pad.l+iW,yp);ctx.stroke();
+    ctx.fillStyle=lv.c.replace('0.25','0.8');ctx.font='10px Segoe UI';ctx.textAlign='left';
+    ctx.fillText(lv.lbl,pad.l+4,yp-4);
+  });
+  ctx.setLineDash([]);
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+iH*i/5,v=Math.round(max*(1-i/5));
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.stroke();
+    ctx.fillStyle='rgba(136,146,176,0.7)';ctx.font='10px Segoe UI';ctx.textAlign='right';
+    ctx.fillText(v,pad.l-6,y+4);
+  }
+  // actual gradient fill
+  const denom=Math.max(1,labels.length-1);
+  const pts=actualData.map((v,i)=>({x:pad.l+iW*i/denom,y:pad.t+iH*(1-(v-min)/(max-min))}));
+  const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+iH);
+  grad.addColorStop(0,'rgba(37,99,235,0.35)');grad.addColorStop(1,'rgba(37,99,235,0)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,pad.t+iH);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,pad.t+iH);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle='#2563eb';ctx.lineWidth=2.5;ctx.setLineDash([]);
+  pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle='#2563eb';ctx.fill();});
+  // x labels
+  ctx.fillStyle='rgba(136,146,176,0.7)';ctx.font='10px Segoe UI';ctx.textAlign='center';
+  labels.forEach((l,i)=>{if(i%2===0||weeks<=15)ctx.fillText(l,pad.l+iW*i/denom,H-6);});
+}
+
+// 2. Radar chart (values = percentages 0-100 for Mo, Ko, Fa, Re)
+function drawRadarChart(moP,koP,faP,reP) {
+  const c=document.getElementById('radarChart');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=200;c.height=200;
+  const cx=100,cy=100,r=75;
+  const labels=['Mo','Ko','Fa','Re'];
+  const values=[moP||0,koP||0,faP||0,reP||0];
+  const colors=['#60a5fa','#60a5fa','#43e97b','#fb923c'];
+  const n=labels.length;
+  const ang=Array.from({length:n},(_,i)=>-Math.PI/2+2*Math.PI*i/n);
+  // grid
+  for(let g=1;g<=4;g++){
+    ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+    ang.forEach((a,i)=>{const x=cx+r*(g/4)*Math.cos(a),y=cy+r*(g/4)*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.closePath();ctx.stroke();
+  }
+  ang.forEach(a=>{ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.stroke();});
+  // data
+  ctx.beginPath();ctx.fillStyle='rgba(37,99,235,0.15)';ctx.strokeStyle='rgba(37,99,235,0.8)';ctx.lineWidth=2;
+  values.forEach((v,i)=>{const x=cx+r*(v/100)*Math.cos(ang[i]),y=cy+r*(v/100)*Math.sin(ang[i]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.closePath();ctx.fill();ctx.stroke();
+  // dots & labels
+  values.forEach((v,i)=>{
+    const x=cx+r*(v/100)*Math.cos(ang[i]),y=cy+r*(v/100)*Math.sin(ang[i]);
+    ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();
+    const lx=cx+(r+16)*Math.cos(ang[i]),ly=cy+(r+16)*Math.sin(ang[i]);
+    ctx.fillStyle=colors[i];ctx.font='bold 9.5px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(labels[i],lx,ly);
+  });
+}
+// draw placeholder radar immediately (updated with real data after API)
+drawRadarChart(0,0,0,0);
+
+// 3. Criteria grouped bar
+function drawCriteriaChart(avgVals) {
+  const c=document.getElementById('criteriaChart');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth/devicePixelRatio,H=c.offsetHeight/devicePixelRatio;
+  const labels=['Mo','Ko','Fa','Re'];
+  const maxVals=[15,35,30,20];
+  const colors=['#60a5fa','#60a5fa','#43e97b','#fb923c'];
+  const pad={l:20,r:10,t:15,b:25};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const bW=iW/labels.length*0.55,gap=iW/labels.length;
+  ctx.clearRect(0,0,c.width,c.height);
+  labels.forEach((lbl,i)=>{
+    const x=pad.l+gap*i+(gap-bW)/2;
+    const maxH=iH,avgH=iH*(Math.min(avgVals[i],maxVals[i])/maxVals[i]);
+    ctx.fillStyle=colors[i]+'33';
+    ctx.beginPath();ctx.roundRect(x,pad.t,bW,maxH,3);ctx.fill();
+    ctx.fillStyle=colors[i];
+    ctx.beginPath();ctx.roundRect(x,pad.t+maxH-avgH,bW,avgH,3);ctx.fill();
+    ctx.fillStyle='rgba(136,146,176,0.8)';ctx.font='bold 11px Segoe UI';ctx.textAlign='center';
+    ctx.fillText(lbl,x+bW/2,H-5);
+    ctx.fillStyle=colors[i];ctx.font='bold 10px Segoe UI';
+    ctx.fillText(avgVals[i].toFixed(1),x+bW/2,pad.t+maxH-avgH-5);
+  });
+}
+
+// 4. Weekly activity chart (real data from api.streak — called inside initTraj)
+function drawWeeklyChart(heatmapData, startDate = TRAJ_START, weeks = TRAJ_WEEKS) {
+  const c=document.getElementById('weeklyChart');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth/devicePixelRatio,H=c.offsetHeight/devicePixelRatio;
+  ctx.clearRect(0,0,W,H);
+  const start=new Date(`${startDate}T00:00:00`);
+  const data=Array.from({length:weeks},(_,week)=>{
+    let sum=0;
+    for(let day=0;day<7;day++){
+      const d=new Date(start); d.setDate(start.getDate()+week*7+day);
+      sum+=heatmapData?.[d.toISOString().slice(0,10)]||0;
+    }
+    return sum;
+  });
+  const labels=Array.from({length:weeks},(_,i)=>`H${i+1}`);
+  const pad={l:25,r:10,t:10,b:25};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const maxVal=Math.max(1,...data);
+  const bW=iW/data.length*0.5;
+  data.forEach((v,i)=>{
+    const x=pad.l+(iW/data.length)*(i+0.25);
+    const bH=v>0?iH*(v/maxVal):0;
+    if(bH>0){
+      const grad=ctx.createLinearGradient(0,pad.t+iH-bH,0,pad.t+iH);
+      grad.addColorStop(0,'#2563eb');grad.addColorStop(1,'rgba(37,99,235,0.2)');
+      ctx.fillStyle=grad;
+      ctx.beginPath();ctx.roundRect(x,pad.t+iH-bH,bW,bH,3);ctx.fill();
+    }
+    ctx.fillStyle='rgba(136,146,176,0.8)';ctx.font='10px Segoe UI';ctx.textAlign='center';
+    if(i%2===0 || weeks<=15) ctx.fillText(labels[i],x+bW/2,H-5);
+  });
+}
+
+// 5. Forecast chart
+function drawForecastChart(currentRating) {
+  const c=document.getElementById('forecastChart');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth/devicePixelRatio,H=c.offsetHeight/devicePixelRatio;
+  const base=currentRating||0;
+  const optimistic =Array.from({length:10},(_,i)=>Math.min(4500,Math.round(base+120*i*1.1)));
+  const realistic  =Array.from({length:10},(_,i)=>Math.min(4500,Math.round(base+80*i)));
+  const pessimistic=Array.from({length:10},(_,i)=>Math.min(4500,Math.round(base+40*i)));
+  const labels=['W10','W11','W12','W13','W14','W15','W16','W17','W18','W19'];
+  const pad={l:50,r:20,t:20,b:30};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const allVals=[...optimistic,...realistic,...pessimistic];
+  const max=Math.max(2200,Math.ceil(Math.max(...allVals)/500)*500);
+  const min=Math.max(0,Math.floor(base/500)*500-100);
+  const drawLine=(data,color,dash=[])=>{
+    const pts=data.map((v,i)=>({x:pad.l+iW*i/(data.length-1),y:pad.t+iH*(1-(v-min)/(max-min))}));
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);
+    pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+iH*i/5;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.stroke();
+    ctx.fillStyle='rgba(136,146,176,0.7)';ctx.font='10px Segoe UI';ctx.textAlign='right';
+    ctx.fillText(Math.round(max*(1-i/5)+min*(i/5)),pad.l-5,y+4);
+  }
+  drawLine(pessimistic,'rgba(45,212,191,0.7)',[6,4]);
+  drawLine(realistic,'rgba(167,139,250,0.9)',[]);
+  drawLine(optimistic,'rgba(67,233,123,0.8)',[4,3]);
+  ctx.fillStyle='rgba(136,146,176,0.7)';ctx.font='10px Segoe UI';ctx.textAlign='center';
+  labels.forEach((l,i)=>{if(i%2===0)ctx.fillText(l,pad.l+iW*i/(labels.length-1),H-5);});
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(id){
+  const ids=['overview','topics','criteria','activity','forecast'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.toggle('active',t.id==='tab-'+id));
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+initTraj();
+</script>
+<script>
+(async function(){
+  if(typeof api==='undefined'||typeof Auth==='undefined'||!Auth.isLoggedIn())return;
+  try{const d=await api.msgUnread();const b=document.getElementById('msgBadge');if(b&&d?.unread>0){b.textContent=d.unread>9?'9+':d.unread;b.style.display='';}}catch(e){}
+})();
+</script>
+<script src="/static/frontend/js/medieval-icons.js"></script>
+</body>
+</html>
